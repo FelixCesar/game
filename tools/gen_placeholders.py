@@ -1,0 +1,138 @@
+"""Genera sprites placeholder en assets/ para que el juego funcione sin arte final.
+
+Uso: python tools/gen_placeholders.py
+"""
+
+import sys
+from pathlib import Path
+
+import pygame
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import settings as s  # noqa: E402
+
+T = s.TILE_SIZE
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+
+# Frames por animación de Pix (PERSONAJES.md)
+PIX_ANIMATIONS = {
+    "idle": 4,
+    "run": 6,
+    "jump": 2,
+    "fall": 2,
+    "dash": 3,
+    "attack": 4,
+    "hurt": 2,
+    "death": 6,
+    "glitch": 3,
+}
+
+ENEMIES = {
+    "slime": (s.COLOR_GRASS, "S"),
+    "bat": ((0x5B, 0x3A, 0x7A), "B"),
+    "torch": ((0xE0, 0x6F, 0x1F), "T"),
+    "letter": (s.COLOR_TEXT, "L"),
+    "cactus": (s.COLOR_DINO, "C"),
+    "pterodactyl": (s.COLOR_DINO, "P"),
+    "test_guardian": (s.COLOR_STONE, "G"),
+}
+
+DESKTOP_ICONS = {
+    "notepad": (s.COLOR_WIN_BLUE, "N"),
+    "chrome": ((0xDB, 0x44, 0x37), "C"),
+    "word": ((0x2B, 0x57, 0x9A), "W"),
+    "excel": ((0x21, 0x73, 0x46), "X"),
+    "recycle_bin": (s.COLOR_STONE, "P"),
+    "spotify": ((0x1D, 0xB9, 0x54), "S"),
+    "whatsapp": ((0x25, 0xD3, 0x66), "W"),
+}
+
+
+def letter_square(size: tuple[int, int], color, letter: str, font: pygame.font.Font):
+    """Cuadro de color con borde y una letra centrada."""
+    surf = pygame.Surface(size, pygame.SRCALPHA)
+    surf.fill(color)
+    pygame.draw.rect(surf, s.COLOR_OUTLINE, surf.get_rect(), 1)
+    text = font.render(letter, False, WHITE)
+    surf.blit(text, text.get_rect(center=surf.get_rect().center))
+    return surf
+
+
+def missing_texture(size: tuple[int, int], cell: int = 4) -> pygame.Surface:
+    """Rosa de textura faltante con cuadrícula negra."""
+    surf = pygame.Surface(size)
+    surf.fill(s.COLOR_MISSING)
+    for x in range(0, size[0], cell):
+        for y in range(0, size[1], cell):
+            if (x // cell + y // cell) % 2:
+                surf.fill(BLACK, (x, y, cell, cell))
+    return surf
+
+
+def pix_strip(frames: int) -> pygame.Surface:
+    """Tira horizontal de frames de 16x16: cuerpo azul 10x14, pluma amarilla y franja móvil."""
+    strip = pygame.Surface((T * frames, T), pygame.SRCALPHA)
+    w, h = s.PLAYER_HITBOX
+    for i in range(frames):
+        body = pygame.Rect(i * T + (T - w) // 2, T - h, w, h)
+        strip.fill(s.COLOR_PIX_ARMOR, body)
+        strip.fill(s.COLOR_PIX_CAPE, (body.x, body.y + 4 + i % (h - 5), w, 1))  # franja por frame
+        strip.fill(s.COLOR_PIX_PLUME, (body.centerx, body.y, 1, 1))
+    return strip
+
+
+def tileset() -> pygame.Surface:
+    """Tileset en una fila: pasto, tierra, piedra, glitch_wall (rayado), hazard (rojo)."""
+    sheet = pygame.Surface((T * 5, T))
+    for i, color in enumerate((s.COLOR_GRASS, s.COLOR_DIRT, s.COLOR_STONE)):
+        sheet.fill(color, (i * T, 0, T, T))
+    glitch = pygame.Rect(3 * T, 0, T, T)
+    sheet.fill(s.COLOR_GLITCH_MAGENTA, glitch)
+    sheet.set_clip(glitch)  # que las rayas no pisen el tile vecino
+    for d in range(-T, T, 4):
+        pygame.draw.line(sheet, s.COLOR_GLITCH_CYAN, (glitch.x + d, T), (glitch.x + d + T, 0))
+    sheet.set_clip(None)
+    sheet.fill((0xC0, 0x20, 0x20), (4 * T, 0, T, T))
+    for i in range(5):
+        pygame.draw.rect(sheet, s.COLOR_OUTLINE, (i * T, 0, T, T), 1)
+    return sheet
+
+
+def dino() -> pygame.Surface:
+    """Silueta de bloques 48x52."""
+    surf = pygame.Surface((48, 52), pygame.SRCALPHA)
+    for rect in [(24, 0, 24, 16), (12, 16, 24, 20), (0, 20, 12, 8), (14, 36, 6, 16), (28, 36, 6, 16)]:
+        surf.fill(s.COLOR_DINO, rect)
+    surf.fill(s.COLOR_OFFLINE_BG, (30, 4, 3, 3))  # ojo
+    return surf
+
+
+def build() -> dict[str, pygame.Surface]:
+    """Devuelve {ruta relativa a assets/: superficie}."""
+    pygame.font.init()
+    font = pygame.font.Font(None, 14)
+    out: dict[str, pygame.Surface] = {}
+    for anim, frames in PIX_ANIMATIONS.items():
+        out[f"sprites/pix_{anim}.png"] = pix_strip(frames)
+    for name, (color, letter) in ENEMIES.items():
+        out[f"sprites/{name}.png"] = letter_square((T, T), color, letter, font)
+    out["sprites/missing_guard.png"] = missing_texture((T, T))
+    out["sprites/dino.png"] = dino()
+    out["tiles/placeholder.png"] = tileset()
+    for name, (color, letter) in DESKTOP_ICONS.items():
+        out[f"ui/icon_{name}.png"] = letter_square((T, T), color, letter, font)
+    return out
+
+
+def main() -> None:
+    images = build()
+    for rel, surf in images.items():
+        path = s.ASSETS_DIR / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pygame.image.save(surf, str(path))
+    print(f"{len(images)} placeholders generados en {s.ASSETS_DIR}")
+
+
+if __name__ == "__main__":
+    main()
