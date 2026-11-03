@@ -40,15 +40,15 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 3 — Combate, vida y HUD
 
-- [ ] Ataque con espada (hitbox, cooldown, combo de 3).
-- [ ] Vida de 5 corazones, daño, retroceso, invencibilidad con parpadeo.
-- [ ] Muerte → pantalla "player.exe dejó de funcionar" con Reintentar / Cerrar.
-- [ ] Checkpoints (disquete) y reaparición al caer al vacío.
-- [ ] Enemigos: Slime, Murciélago, Guardia Missing.
-- [ ] Pickups: corazón y fragmento `</>`.
-- [ ] `ui/hud.py`: corazones, contador de fragmentos, espacio para barra de estabilidad y glitch equipado.
-- [ ] `scenes/pause_scene.py`: Continuar, Reiniciar nivel, Opciones, Salir al menú.
-- [ ] `core/save.py`: guardar y cargar progreso en JSON.
+- [x] Ataque con espada (hitbox, cooldown, combo de 3).
+- [x] Vida de 5 corazones, daño, retroceso, invencibilidad con parpadeo.
+- [x] Muerte → pantalla "player.exe dejó de funcionar" con Reintentar / Cerrar.
+- [x] Checkpoints (disquete) y reaparición al caer al vacío.
+- [x] Enemigos: Slime, Murciélago, Guardia Missing.
+- [x] Pickups: corazón y fragmento `</>`.
+- [x] `ui/hud.py`: corazones, contador de fragmentos, espacio para barra de estabilidad y glitch equipado.
+- [x] `scenes/pause_scene.py`: Continuar, Reiniciar nivel, Opciones, Salir al menú.
+- [x] `core/save.py`: guardar y cargar progreso en JSON.
 
 **Aceptación:** se puede matar enemigos, morir, reaparecer en checkpoint, pausar y guardar.
 

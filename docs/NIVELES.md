@@ -27,7 +27,7 @@
 | `npc` | `kind`, `dialog_id` | NPC con diálogo |
 | `sign` | `dialog_id` | Cartel |
 | `checkpoint` | — | Disquete de guardado |
-| `pickup` | `kind` (heart, fragment, dev_note), `id` | Coleccionable |
+| `pickup` | `kind` (heart, fragment, dev_note), `pickup_id` | Coleccionable |
 | `exit` | `target` (id del siguiente nivel o escena) | Salida |
 | `trigger` | `event` (ej. `unlock_clip`, `start_boss`, `crash`) | Zona que dispara un evento |
 | `camera_lock` | — | Rectángulo donde la cámara se fija (arenas) |

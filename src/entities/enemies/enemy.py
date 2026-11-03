@@ -1,0 +1,66 @@
+"""Base de los enemigos: vida, daño por contacto, parpadeo al recibir golpe y patrulla a pie."""
+
+import pygame
+
+import settings as s
+from src.core.assets import Assets
+from src.core.timer import Timer
+from src.entities.entity import Animator, Entity
+from src.world.tilemap import Tilemap
+
+
+class Enemy(Entity):
+    SPRITE = ""
+    HP = 1
+    SIZE = (12, 12)
+
+    def __init__(self, x: float, y: float, props: dict, assets: Assets | None = None) -> None:
+        w, h = self.SIZE
+        super().__init__(x, y, w, h)
+        self.hp = self.HP
+        self.damage = s.ENEMY_DAMAGE
+        self.flash = Timer(s.ENEMY_FLASH_TIME)
+        self.patrol_min = float(props.get("patrol_min", x - s.DEFAULT_PATROL))
+        self.patrol_max = float(props.get("patrol_max", x + s.DEFAULT_PATROL))
+        if assets and self.SPRITE:
+            self.animator = Animator(assets.image(f"sprites/{self.SPRITE}.png"))
+
+    def take_hit(self, damage: int) -> None:
+        self.hp -= damage
+        self.flash.start()
+        if self.hp <= 0:
+            self.alive = False
+
+    def update(self, dt: float, player: Entity, tilemap: Tilemap) -> None:
+        self.flash.update(dt)
+        if self.animator:
+            self.animator.update(dt)
+
+    def draw(self, surface: pygame.Surface, offset: tuple[int, int]) -> None:
+        if not self.flash.active:
+            super().draw(surface, offset)
+
+    def walk(self, dt: float, speed: float, tilemap: Tilemap) -> None:
+        """Camina en `facing` con gravedad; se da la vuelta en paredes, bordes y límites de patrulla."""
+        self.pos.x += self.facing * speed * dt
+        self.rect.x = round(self.pos.x)
+        ahead = pygame.Rect(
+            self.rect.right if self.facing > 0 else self.rect.left - 1, self.rect.bottom, 1, 1
+        )
+        blocked = tilemap.solids_in(self.rect) or not (
+            tilemap.solids_in(ahead) or tilemap.tiles_in("platforms", ahead)
+        )
+        out_of_patrol = not self.patrol_min <= self.pos.x <= self.patrol_max
+        if blocked or out_of_patrol:
+            self.pos.x -= self.facing * speed * dt
+            self.rect.x = round(self.pos.x)
+            self.facing = -self.facing
+
+        self.vel.y = min(self.vel.y + s.GRAVITY * dt, s.MAX_FALL_SPEED)
+        self.pos.y += self.vel.y * dt
+        self.rect.y = round(self.pos.y)
+        for tile in tilemap.solids_in(self.rect) + tilemap.tiles_in("platforms", self.rect):
+            if self.vel.y > 0 and self.rect.colliderect(tile):
+                self.rect.bottom = tile.top
+                self.pos.y = self.rect.y
+                self.vel.y = 0

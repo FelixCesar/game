@@ -13,3 +13,8 @@ Cuando la documentación sea ambigua o haya que elegir entre opciones, anota aqu
 | 2026-11-02 | Reto "GUARDAR": objetos `letter_key` que se golpean en orden; un error reinicia la palabra. Son distintos del enemigo "Letra suelta" | El GDD decía "escribir" y NIVELES "golpear"; golpear reutiliza el ataque | NIVELES.md |
 | 2026-11-02 | Nuevos tipos de objeto en Tiled: `letter_key`, `chaser`, `antenna` | Faltaban para los niveles de la demo | NIVELES.md |
 | 2026-11-02 | La captura del escritorio real viene **desactivada** por defecto (`FOURTH_WALL_CAPTURE = False`); nombre de usuario y sacudida sí activados | Privacidad: la captura muestra la pantalla real de quien juega | settings.py |
+| 2026-11-02 | La propiedad de los pickups se llama `pickup_id` en vez de `id` | `id` está reservado en Tiled/pytmx y rompe la carga del mapa | NIVELES.md |
+| 2026-11-02 | Caer al vacío quita 1 corazón y reaparece en el último checkpoint (o el inicio), no en el "último punto seguro" | Más simple y evita reaparecer al borde del mismo hueco | MECANICAS.md |
+| 2026-11-02 | Combo: el siguiente tajo encadena si se pulsa dentro de 0,25 s tras terminar el anterior; el cooldown de 0,30 s solo se aplica tras el 3.er golpe | Con cooldown entre cada golpe el combo era imposible (0,30 > 0,25) | MECANICAS.md |
+| 2026-11-02 | Los fragmentos recogidos cuentan al momento, pero se escriben a disco al tocar un checkpoint | Un solo punto de guardado, igual que la posición | save.py |
+| 2026-11-02 | Velocidades de enemigos (no definidas en los docs) en `settings.py`: slime 30, guardia 35 / embestida 140, murciélago 70 px/s | Valores de partida para ajustar al probar | settings.py |

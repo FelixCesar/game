@@ -22,12 +22,20 @@ class Controls(Protocol):
 
 
 class PlayerState(Enum):
-    # ATTACK, HURT, DEAD y GLITCHING llegan en las fases 3 y 4
+    """El valor es el nombre de la tira de sprites `pix_<valor>.png`. GLITCHING llega en la fase 4."""
+
     IDLE = "idle"
     RUN = "run"
     JUMP = "jump"
     FALL = "fall"
     DASH = "dash"
+    ATTACK = "attack"
+    HURT = "hurt"
+    DEAD = "death"
+
+
+# La tira de ataque se reproduce entera durante el golpe
+ATTACK_ANIM_FPS = 4 / s.SWORD_ACTIVE_TIME
 
 
 def approach(value: float, target: float, step: float) -> float:
@@ -49,26 +57,69 @@ class Player(Entity):
         self.dash = Timer(s.DASH_TIME)
         self.dash_cooldown = Timer(s.DASH_COOLDOWN)
         self.drop_through = Timer(s.DROP_THROUGH_TIME)
+        # Combate
+        self.hp = s.MAX_HEARTS
+        self.attack = Timer(s.SWORD_ACTIVE_TIME)
+        self.attack_cooldown = Timer(s.ATTACK_COOLDOWN)
+        self.combo_window = Timer(s.SWORD_ACTIVE_TIME + s.COMBO_WINDOW)
+        self.combo_step = 0
+        self.hit_ids: set[int] = set()  # enemigos ya golpeados en este tajo
+        self.hurt = Timer(s.HURT_TIME)
+        self.invincible = Timer(s.INVINCIBILITY_TIME)
         self.timers = (
             self.coyote,
             self.jump_buffer,
             self.dash,
             self.dash_cooldown,
             self.drop_through,
+            self.attack,
+            self.attack_cooldown,
+            self.combo_window,
+            self.hurt,
+            self.invincible,
         )
-        self.animations = (
-            {st: Animator(assets.image(f"sprites/pix_{st.value}.png")) for st in PlayerState}
-            if assets
-            else {}
-        )
+        self.animations = {}
+        if assets:
+            for st in PlayerState:
+                strip = assets.image(f"sprites/pix_{st.value}.png")
+                fps = ATTACK_ANIM_FPS if st is PlayerState.ATTACK else s.ANIM_FPS
+                self.animations[st] = Animator(strip, fps, loop=st is not PlayerState.DEAD)
         self.animator = self.animations.get(self.state)
 
+    @property
+    def dead(self) -> bool:
+        return self.hp <= 0
+
     def respawn(self) -> None:
-        # shortcut: en la fase 3 caer o tocar pinchos quita un corazón y usa el último checkpoint
+        """Vuelve a `spawn` (el último checkpoint) sin cambiar la vida."""
         self.pos.update(self.spawn)
         self.rect.topleft = (round(self.pos.x), round(self.pos.y))
         self.vel.update(0, 0)
         self.dash.stop()
+
+    def heal(self, amount: int = s.MAX_HEARTS) -> None:
+        self.hp = min(s.MAX_HEARTS, self.hp + amount)
+
+    def take_damage(self, amount: int, source_x: float) -> bool:
+        """Resta vida y empuja a Pix lejos de `source_x`. False si estaba invencible o muerto."""
+        if self.dead or self.invincible.active:
+            return False
+        self.hp = max(0, self.hp - amount)
+        away = 1 if self.rect.centerx >= source_x else -1
+        self.vel.update(away * s.KNOCKBACK[0], s.KNOCKBACK[1])
+        self.dash.stop()
+        self.attack.stop()
+        self.hurt.start()
+        self.invincible.start()
+        return True
+
+    def sword_rect(self) -> pygame.Rect | None:
+        """Hitbox de la espada delante de Pix mientras el tajo está activo."""
+        if not self.attack.active:
+            return None
+        w, h = s.SWORD_HITBOX
+        x = self.rect.right if self.facing > 0 else self.rect.left - w
+        return pygame.Rect(x, self.rect.centery - h // 2, w, h)
 
     def update(self, dt: float, inp: Controls, tilemap: Tilemap) -> None:
         for timer in self.timers:
@@ -78,6 +129,11 @@ class Player(Entity):
 
         if self.dash.active:
             self.vel.update(self.facing * s.DASH_SPEED, 0)
+        elif self.dead or self.hurt.active:
+            # sin control: solo gravedad y frenado
+            if self.on_ground and not self.hurt.active:
+                self.vel.x = approach(self.vel.x, 0, s.DECEL_GROUND * dt)
+            self.vel.y = min(self.vel.y + s.GRAVITY * dt, s.MAX_FALL_SPEED)
         else:
             self._run(dt, inp.axis_x())
             self._try_jump(inp, tilemap)
@@ -86,6 +142,8 @@ class Player(Entity):
             self.vel.y = min(self.vel.y + s.GRAVITY * dt, s.MAX_FALL_SPEED)
             if inp.pressed("dash"):
                 self._try_dash()
+            if inp.pressed("attack"):
+                self._try_attack()
 
         was_on_ground = self.on_ground
         self._move(dt, tilemap)
@@ -93,10 +151,21 @@ class Player(Entity):
             self.air_dashes = s.AIR_DASHES
         elif was_on_ground and self.vel.y >= 0:
             self.coyote.start()  # salió del borde caminando, no saltando
-
-        if tilemap.tiles_in("hazards", self.rect) or self.rect.top > tilemap.height:
-            self.respawn()
         self._set_state(dt)
+
+    def _try_attack(self) -> None:
+        """Hasta 3 tajos encadenados; el cooldown solo se aplica al cerrar el combo."""
+        if self.attack.active or self.attack_cooldown.active:
+            return
+        self.combo_step = self.combo_step + 1 if self.combo_window.active else 1
+        self.attack.start()
+        self.hit_ids.clear()
+        if self.combo_step >= s.COMBO_MAX:
+            self.combo_step = 0
+            self.combo_window.stop()
+            self.attack_cooldown.start(s.SWORD_ACTIVE_TIME + s.ATTACK_COOLDOWN)
+        else:
+            self.combo_window.start()
 
     def _run(self, dt: float, move: int) -> None:
         if move:
@@ -180,8 +249,14 @@ class Player(Entity):
         return not tilemap.solids_in(self._feet())
 
     def _set_state(self, dt: float) -> None:
-        if self.dash.active:
+        if self.dead:
+            state = PlayerState.DEAD
+        elif self.hurt.active:
+            state = PlayerState.HURT
+        elif self.dash.active:
             state = PlayerState.DASH
+        elif self.attack.active:
+            state = PlayerState.ATTACK
         elif not self.on_ground:
             state = PlayerState.JUMP if self.vel.y < 0 else PlayerState.FALL
         elif abs(self.vel.x) > 1:
@@ -195,3 +270,10 @@ class Player(Entity):
                 self.animator.reset()
         if self.animator:
             self.animator.update(dt)
+
+    def draw(self, surface: pygame.Surface, offset: tuple[int, int]) -> None:
+        """Parpadea mientras es invencible."""
+        if self.invincible.active and not self.dead:
+            if int(self.invincible.remaining / s.BLINK_INTERVAL) % 2:
+                return
+        super().draw(surface, offset)

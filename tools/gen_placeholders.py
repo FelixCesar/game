@@ -108,6 +108,27 @@ def dino() -> pygame.Surface:
     return surf
 
 
+def heart() -> pygame.Surface:
+    """Corazón de 8x8 píxeles."""
+    rows = [".XX.XX..", "XXXXXXX.", "XXXXXXX.", ".XXXXX..", "..XXX...", "...X...."]
+    surf = pygame.Surface((8, 8), pygame.SRCALPHA)
+    for y, row in enumerate(rows, 1):
+        for x, c in enumerate(row):
+            if c == "X":
+                surf.set_at((x, y), s.COLOR_PIX_CAPE)
+    return surf
+
+
+def floppy() -> pygame.Surface:
+    """Disquete 16x16 para los checkpoints."""
+    surf = pygame.Surface((T, T), pygame.SRCALPHA)
+    surf.fill(s.COLOR_WIN_BLUE, (2, 2, 12, 12))
+    surf.fill(s.COLOR_STONE, (5, 2, 6, 4))  # obturador metálico
+    surf.fill(WHITE, (4, 8, 8, 6))  # etiqueta
+    pygame.draw.rect(surf, s.COLOR_OUTLINE, (2, 2, 12, 12), 1)
+    return surf
+
+
 def build() -> dict[str, pygame.Surface]:
     """Devuelve {ruta relativa a assets/: superficie}."""
     pygame.font.init()
@@ -120,6 +141,10 @@ def build() -> dict[str, pygame.Surface]:
     out["sprites/missing_guard.png"] = missing_texture((T, T))
     out["sprites/dino.png"] = dino()
     out["tiles/placeholder.png"] = tileset()
+    out["sprites/heart.png"] = heart()
+    small = pygame.font.Font(None, 10)
+    out["sprites/fragment.png"] = letter_square((12, 12), s.COLOR_OUTLINE, "</>", small)
+    out["sprites/checkpoint.png"] = floppy()
     for name, (color, letter) in DESKTOP_ICONS.items():
         out[f"ui/icon_{name}.png"] = letter_square((T, T), color, letter, font)
     return out

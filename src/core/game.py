@@ -3,6 +3,7 @@
 import pygame
 
 import settings as s
+from src.core import save
 from src.core.assets import Assets
 from src.core.audio import Audio
 from src.core.input import Input
@@ -26,6 +27,7 @@ class Game:
         self.assets = Assets()
         self.audio = Audio(self.assets)
         self.scenes = SceneManager()
+        self.save = save.load()
         # F1: hitboxes y FPS; F3: vida infinita (las escenas leen estos valores)
         self.debug = {"show_hitboxes": False, "infinite_life": False}
         self.running = True
@@ -57,7 +59,7 @@ class Game:
             fps = self.assets.font(None, DEBUG_FONT_SIZE).render(
                 f"{self.clock.get_fps():.0f} FPS", False, s.COLOR_GLITCH_GREEN
             )
-            self.surface.blit(fps, (2, 2))
+            self.surface.blit(fps, (2, s.INTERNAL_HEIGHT - fps.get_height() - 2))
         self._present()
 
     def _debug_key(self, key: int) -> None:

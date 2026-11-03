@@ -51,6 +51,25 @@ COMBO_WINDOW = 0.25
 KNOCKBACK = (120, -150)
 INVINCIBILITY_TIME = 1.0
 FALL_DAMAGE = 1
+HAZARD_DAMAGE = 1
+HURT_TIME = 0.25  # sin control tras el golpe
+BLINK_INTERVAL = 0.1
+DEATH_DELAY = 1.0  # animación de muerte antes de la ventana de error
+
+# --- Enemigos (PERSONAJES.md; las velocidades no estaban definidas) ---
+ENEMY_DAMAGE = 1
+ENEMY_FLASH_TIME = 0.1
+DEFAULT_PATROL = 3 * TILE_SIZE  # a cada lado si el mapa no da patrol_min/max
+SLIME_HP, SLIME_SPEED = 1, 30
+BAT_HP, BAT_AMPLITUDE, BAT_FREQUENCY = 1, 8, 2.0
+BAT_SIGHT, BAT_SWOOP_SPEED = 80, 70
+GUARD_HP, GUARD_SPEED = 2, 35
+GUARD_SIGHT, GUARD_CHARGE_SPEED = 5 * TILE_SIZE, 140
+GUARD_CHARGE_TIME, GUARD_REST_TIME = 0.8, 1.0
+
+# --- Pickups ---
+PICKUP_BOB_AMPLITUDE, PICKUP_BOB_SPEED = 2, 4.0
+FRAGMENTS_PER_LEVEL = 3
 
 # --- Barra de estabilidad ---
 STABILITY_MAX = 100
