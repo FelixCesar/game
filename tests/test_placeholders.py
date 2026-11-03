@@ -1,10 +1,6 @@
 """Comprueba que los placeholders tienen los tamaños de ARTE_Y_AUDIO.md."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from gen_placeholders import PIX_ANIMATIONS, build  # noqa: E402
+from gen_placeholders import PIX_ANIMATIONS, build
 
 
 def test_placeholder_sizes() -> None:

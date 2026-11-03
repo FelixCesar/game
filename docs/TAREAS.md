@@ -16,13 +16,13 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 1 — Núcleo del motor
 
-- [ ] `core/game.py`: ventana, superficie interna 480 × 270, escalado entero, reloj a 60 FPS, `dt` limitado.
-- [ ] `core/scene_manager.py`: pila de escenas con `push`, `pop`, `replace` y escenas transparentes.
-- [ ] `core/input.py`: acciones abstractas (`left`, `right`, `jump`, `attack`, `dash`, `glitch`, `next_glitch`, `prev_glitch`, `interact`, `pause`) con teclado y gamepad; estados `pressed`, `held`, `released`.
-- [ ] `core/assets.py`: carga con caché y fallback (si falta un archivo, devuelve un rectángulo magenta y registra un aviso).
-- [ ] `core/timer.py` y `core/audio.py` (música en loop, efectos, volumen; ignora archivos faltantes).
-- [ ] `scenes/title_scene.py`: título "NULL", opciones Jugar / Opciones / Salir.
-- [ ] Atajos de debug F1 (hitboxes y FPS), F2, F3, F5.
+- [x] `core/game.py`: ventana, superficie interna 480 × 270, escalado entero, reloj a 60 FPS, `dt` limitado.
+- [x] `core/scene_manager.py`: pila de escenas con `push`, `pop`, `replace` y escenas transparentes.
+- [x] `core/input.py`: acciones abstractas (`left`, `right`, `jump`, `attack`, `dash`, `glitch`, `next_glitch`, `prev_glitch`, `interact`, `pause`) con teclado y gamepad; estados `pressed`, `held`, `released`.
+- [x] `core/assets.py`: carga con caché y fallback (si falta un archivo, devuelve un rectángulo magenta y registra un aviso).
+- [x] `core/timer.py` y `core/audio.py` (música en loop, efectos, volumen; ignora archivos faltantes).
+- [x] `scenes/title_scene.py`: título "NULL", opciones Jugar / Opciones / Salir.
+- [x] Atajos de debug F1 (hitboxes y FPS), F2, F3, F5.
 
 **Aceptación:** `python main.py` abre el menú, se navega con teclado, "Salir" cierra sin errores.
 
