@@ -5,6 +5,7 @@ import pygame
 import settings as s
 from src.core.timer import Timer
 from src.scenes.base_scene import Scene
+from src.scenes.level_scene import LevelScene
 
 OPTIONS = ("Jugar", "Opciones", "Salir")
 NOTICE_TIME = 1.5
@@ -38,8 +39,11 @@ class TitleScene(Scene):
     def _select(self, option: str) -> None:
         if option == "Salir":
             self.game.quit()
+        elif option == "Jugar":
+            # shortcut: abre el mapa de pruebas; pasa a level1 en la fase 5
+            self.game.scenes.push(LevelScene(self.game, "test"))
         else:
-            # shortcut: Jugar y Opciones aún no existen; se conectan en las fases 2 y 4
+            # shortcut: Opciones se conecta en la fase 4
             self.notice.start()
 
     def draw(self, surface: pygame.Surface) -> None:

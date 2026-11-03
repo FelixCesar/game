@@ -28,13 +28,13 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 2 — Pix y el nivel de pruebas
 
-- [ ] `world/tilemap.py` y `world/level_loader.py`: cargar `.tmx` con las capas y objetos de `NIVELES.md`.
-- [ ] Crear `assets/maps/test.tmx` simple (suelo, plataformas, un hueco, pinchos).
-- [ ] `entities/entity.py` y animador por frames.
-- [ ] `entities/player.py`: máquina de estados, movimiento con aceleración, salto variable, coyote time, buffer de salto, dash, plataformas de un sentido.
-- [ ] Colisiones AABB por ejes con `solid`, `platforms` y `hazards`.
-- [ ] `core/camera.py`: sigue a Pix con suavizado y respeta los límites del mapa.
-- [ ] Tests: `tests/test_player_physics.py` (salto alcanza ≈ 3 tiles, coyote time, buffer).
+- [x] `world/tilemap.py` y `world/level_loader.py`: cargar `.tmx` con las capas y objetos de `NIVELES.md`.
+- [x] Crear `assets/maps/test.tmx` simple (suelo, plataformas, un hueco, pinchos).
+- [x] `entities/entity.py` y animador por frames.
+- [x] `entities/player.py`: máquina de estados, movimiento con aceleración, salto variable, coyote time, buffer de salto, dash, plataformas de un sentido.
+- [x] Colisiones AABB por ejes con `solid`, `platforms` y `hazards`.
+- [x] `core/camera.py`: sigue a Pix con suavizado y respeta los límites del mapa.
+- [x] Tests: `tests/test_player_physics.py` (salto alcanza ≈ 3 tiles, coyote time, buffer).
 
 **Aceptación:** en `test.tmx`, Pix corre, salta, hace dash y no atraviesa paredes; `pytest` pasa.
 

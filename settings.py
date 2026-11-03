@@ -18,6 +18,9 @@ MAX_DT = 1 / 30
 
 # --- Mundo ---
 TILE_SIZE = 16
+MAPS_DIR = ASSETS_DIR / "maps"
+CAMERA_SMOOTHING = 8  # 1/s: cuánto se acerca la cámara a Pix por segundo
+ANIM_FPS = 10
 
 # --- Física de Pix ---
 PLAYER_HITBOX = (10, 14)
@@ -35,6 +38,7 @@ DASH_SPEED = 260
 DASH_TIME = 0.15
 DASH_COOLDOWN = 0.6
 AIR_DASHES = 1
+DROP_THROUGH_TIME = 0.2  # ↓ + salto: tiempo ignorando plataformas de un sentido
 
 # --- Combate ---
 MAX_HEARTS = 5
