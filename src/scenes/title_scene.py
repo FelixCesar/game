@@ -3,13 +3,12 @@
 import pygame
 
 import settings as s
-from src.core.timer import Timer
 from src.scenes.base_scene import Scene
 from src.scenes.level_scene import LevelScene
+from src.scenes.options_scene import OptionsScene
 from src.ui.menus import Menu
 
 OPTIONS = ("Jugar", "Opciones", "Salir")
-NOTICE_TIME = 1.5
 TITLE_SIZE = 64
 OPTION_SIZE = 16
 RGB_SPLIT = 2  # px de separación de color en el título
@@ -18,7 +17,6 @@ RGB_SPLIT = 2  # px de separación de color en el título
 class TitleScene(Scene):
     def __init__(self, game) -> None:
         super().__init__(game)
-        self.notice = Timer(NOTICE_TIME)
         self.title_font = game.assets.font(None, TITLE_SIZE)
         self.font = game.assets.font(None, OPTION_SIZE)
         self.menu = Menu(OPTIONS, self.font)
@@ -27,7 +25,6 @@ class TitleScene(Scene):
         self.game.audio.play_music("title.ogg")
 
     def update(self, dt: float) -> None:
-        self.notice.update(dt)
         choice = self.menu.update(self.game.input)
         if choice:
             self._select(choice)
@@ -39,8 +36,7 @@ class TitleScene(Scene):
             # shortcut: abre el mapa de pruebas; pasa a level1 en la fase 5
             self.game.scenes.push(LevelScene(self.game, "test"))
         else:
-            # shortcut: Opciones se conecta en la fase 4
-            self.notice.start()
+            self.game.scenes.push(OptionsScene(self.game))
 
     def draw(self, surface: pygame.Surface) -> None:
         surface.fill(s.COLOR_OUTLINE)
@@ -54,6 +50,3 @@ class TitleScene(Scene):
             text = self.title_font.render(s.TITLE, False, color)
             surface.blit(text, text.get_rect(center=(cx + dx, 80)))
         self.menu.draw(surface, cx, 160)
-        if self.notice.active:
-            text = self.font.render("En construcción", False, s.COLOR_GLITCH_GREEN)
-            surface.blit(text, text.get_rect(center=(cx, 245)))

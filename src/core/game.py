@@ -32,6 +32,10 @@ class Game:
         self.debug = {"show_hitboxes": False, "infinite_life": False}
         self.running = True
 
+    @property
+    def reduce_effects(self) -> bool:
+        return self.save["options"].get("reduce_effects", s.REDUCE_EFFECTS)
+
     def run(self) -> None:
         while self.running and not self.scenes.empty:
             self.tick()

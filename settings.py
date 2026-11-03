@@ -80,6 +80,18 @@ MICRO_ERROR_INTERVAL = 2.0
 MICRO_ERROR_CHANCE = 0.20
 MICRO_ERROR_TIME = 0.5
 STABILITY_STUN_TIME = 1.5
+STABILITY_STUN_DAMAGE = 1
+MICRO_ERROR_SKIP_FRAMES = 2
+
+# --- Efectos (fx/) ---
+GLITCH_WALL_BLINK = 0.2
+CLIP_PUSH_RADIUS = 3 * TILE_SIZE  # distancia máxima para sacar a Pix de un sólido
+RGB_SPLIT_UNSTABLE = 1  # px de separación de color con estabilidad baja
+CLIP_LINE_SHIFT = 3  # px máximos que se desplazan las bandas durante Clip
+CLIP_NOISE = 0.02  # fracción de píxeles con ruido durante Clip
+SHAKE_HURT = (3, 0.2)  # intensidad px, duración s
+SHAKE_STUN = (4, 0.4)
+PARTICLE_GRAVITY = 300
 
 # --- Glitches: coste, duración, cooldown (s) ---
 CLIP_COST, CLIP_DURATION, CLIP_COOLDOWN = 30, 0.6, 1.0

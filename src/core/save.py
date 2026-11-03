@@ -14,7 +14,7 @@ DEFAULTS: dict = {
     "fragments": [],  # ids "nivel:id"
     "dev_notes": [],
     "endings": [],
-    "options": {"music_volume": 0.7, "sfx_volume": 0.8, "scale": 3},
+    "options": {"music_volume": 0.7, "sfx_volume": 0.8, "scale": 3, "reduce_effects": False},
 }
 
 

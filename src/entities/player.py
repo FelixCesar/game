@@ -9,6 +9,9 @@ import settings as s
 from src.core.assets import Assets
 from src.core.timer import Timer
 from src.entities.entity import Animator, Entity
+from src.glitches import GLITCHES
+from src.glitches.base_glitch import BaseGlitch
+from src.glitches.stability import Stability
 from src.world.tilemap import Tilemap
 
 
@@ -22,7 +25,7 @@ class Controls(Protocol):
 
 
 class PlayerState(Enum):
-    """El valor es el nombre de la tira de sprites `pix_<valor>.png`. GLITCHING llega en la fase 4."""
+    """El valor es el nombre de la tira de sprites `pix_<valor>.png`."""
 
     IDLE = "idle"
     RUN = "run"
@@ -32,6 +35,7 @@ class PlayerState(Enum):
     ATTACK = "attack"
     HURT = "hurt"
     DEAD = "death"
+    GLITCHING = "glitch"
 
 
 # La tira de ataque se reproduce entera durante el golpe
@@ -66,6 +70,13 @@ class Player(Entity):
         self.hit_ids: set[int] = set()  # enemigos ya golpeados en este tajo
         self.hurt = Timer(s.HURT_TIME)
         self.invincible = Timer(s.INVINCIBILITY_TIME)
+        # Glitches
+        self.stability = Stability()
+        self.stun = Timer(s.STABILITY_STUN_TIME)
+        self.glitches: list[BaseGlitch] = []
+        self.equipped = 0
+        self.clipping = False  # lo activa Clip: ignora glitch_walls
+        self.god_mode = False  # F3: sin daño (lo fija LevelScene)
         self.timers = (
             self.coyote,
             self.jump_buffer,
@@ -77,6 +88,7 @@ class Player(Entity):
             self.combo_window,
             self.hurt,
             self.invincible,
+            self.stun,
         )
         self.animations = {}
         if assets:
@@ -113,6 +125,25 @@ class Player(Entity):
         self.invincible.start()
         return True
 
+    def unlock(self, name: str) -> None:
+        if name in GLITCHES and all(g.name != name for g in self.glitches):
+            self.glitches.append(GLITCHES[name]())
+
+    @property
+    def glitch(self) -> BaseGlitch | None:
+        """Glitch equipado."""
+        return self.glitches[self.equipped] if self.glitches else None
+
+    def _use_glitch(self, tilemap: Tilemap) -> None:
+        glitch = self.glitch
+        if glitch and glitch.try_activate(self, tilemap):
+            if self.stability.spend(glitch.stability_cost):
+                # barra a 0: aturdido y pierde un corazón
+                self.stun.start()
+                self.vel.x = 0
+                if not self.god_mode:
+                    self.hp = max(0, self.hp - s.STABILITY_STUN_DAMAGE)
+
     def sword_rect(self) -> pygame.Rect | None:
         """Hitbox de la espada delante de Pix mientras el tajo está activo."""
         if not self.attack.active:
@@ -124,18 +155,24 @@ class Player(Entity):
     def update(self, dt: float, inp: Controls, tilemap: Tilemap) -> None:
         for timer in self.timers:
             timer.update(dt)
+        self.stability.update(dt)
+        for glitch in self.glitches:
+            glitch.update(dt, self, tilemap)
         if inp.pressed("jump"):
             self.jump_buffer.start()
 
         if self.dash.active:
             self.vel.update(self.facing * s.DASH_SPEED, 0)
-        elif self.dead or self.hurt.active:
+        elif self.dead or self.hurt.active or self.stun.active:
             # sin control: solo gravedad y frenado
             if self.on_ground and not self.hurt.active:
                 self.vel.x = approach(self.vel.x, 0, s.DECEL_GROUND * dt)
             self.vel.y = min(self.vel.y + s.GRAVITY * dt, s.MAX_FALL_SPEED)
         else:
-            self._run(dt, inp.axis_x())
+            move = inp.axis_x()
+            if self.stability.micro_error == "invert":
+                move = -move
+            self._run(dt, move)
             self._try_jump(inp, tilemap)
             if inp.released("jump") and self.vel.y < 0:
                 self.vel.y *= s.JUMP_CUT_MULTIPLIER
@@ -144,6 +181,12 @@ class Player(Entity):
                 self._try_dash()
             if inp.pressed("attack"):
                 self._try_attack()
+            if self.glitches and inp.pressed("next_glitch"):
+                self.equipped = (self.equipped + 1) % len(self.glitches)
+            if self.glitches and inp.pressed("prev_glitch"):
+                self.equipped = (self.equipped - 1) % len(self.glitches)
+            if inp.pressed("glitch"):
+                self._use_glitch(tilemap)
 
         was_on_ground = self.on_ground
         self._move(dt, tilemap)
@@ -200,7 +243,7 @@ class Player(Entity):
         """Eje X y luego eje Y, resolviendo contra los tiles sólidos."""
         self.pos.x = max(0, min(self.pos.x + self.vel.x * dt, tilemap.width - self.rect.w))
         self.rect.x = round(self.pos.x)
-        for tile in tilemap.solids_in(self.rect):
+        for tile in tilemap.solids_in(self.rect, not self.clipping):
             if not self.rect.colliderect(tile):
                 continue
             if self.vel.x > 0:
@@ -213,7 +256,7 @@ class Player(Entity):
         prev_bottom = self.rect.bottom
         self.pos.y += self.vel.y * dt
         self.rect.y = round(self.pos.y)
-        for tile in tilemap.solids_in(self.rect):
+        for tile in tilemap.solids_in(self.rect, not self.clipping):
             if not self.rect.colliderect(tile):
                 continue
             if self.vel.y > 0:
@@ -239,22 +282,24 @@ class Player(Entity):
 
     def _ground_below(self, tilemap: Tilemap) -> bool:
         feet = self._feet()
-        if tilemap.solids_in(feet):
+        if tilemap.solids_in(feet, not self.clipping):
             return True
         return not self.drop_through.active and any(
             t.top == self.rect.bottom for t in tilemap.tiles_in("platforms", feet)
         )
 
     def _on_platform_only(self, tilemap: Tilemap) -> bool:
-        return not tilemap.solids_in(self._feet())
+        return not tilemap.solids_in(self._feet(), not self.clipping)
 
     def _set_state(self, dt: float) -> None:
         if self.dead:
             state = PlayerState.DEAD
-        elif self.hurt.active:
+        elif self.hurt.active or self.stun.active:
             state = PlayerState.HURT
         elif self.dash.active:
             state = PlayerState.DASH
+        elif self.clipping:
+            state = PlayerState.GLITCHING
         elif self.attack.active:
             state = PlayerState.ATTACK
         elif not self.on_ground:

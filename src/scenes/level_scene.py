@@ -1,5 +1,8 @@
 """Escena genérica de nivel de plataformas: carga un .tmx, Pix, enemigos, pickups y checkpoints."""
 
+import logging
+import random
+
 import pygame
 
 import settings as s
@@ -7,12 +10,23 @@ from src.core import save
 from src.core.camera import Camera
 from src.core.timer import Timer
 from src.entities.player import Player
+from src.fx import glitch_fx
+from src.fx.particles import Particles
+from src.fx.screen_shake import ScreenShake
 from src.scenes.base_scene import Scene
 from src.scenes.death_scene import DeathScene
 from src.scenes.pause_scene import PauseScene
 from src.ui.hud import Hud
 from src.world.level_loader import build_entities
 from src.world.tilemap import BEHIND_PLAYER, IN_FRONT, Tilemap
+
+log = logging.getLogger(__name__)
+
+BANNER_TIME = 2.5
+BANNER_FONT = 16
+GLITCH_COLORS = (s.COLOR_GLITCH_MAGENTA, s.COLOR_GLITCH_CYAN, s.COLOR_GLITCH_GREEN)
+DEATH_PARTICLES = 12
+CLIP_PARTICLES = 16
 
 
 class LevelScene(Scene):
@@ -22,6 +36,11 @@ class LevelScene(Scene):
         self.checkpoint: tuple[float, float] | None = None
         self.hud = Hud(game.assets)
         self.death_timer = Timer(s.DEATH_DELAY)
+        self.rng = random.Random()
+        self.shake = ScreenShake(self.rng)
+        self.banner = Timer(BANNER_TIME)
+        self.banner_text = ""
+        self.banner_font = game.assets.font(None, BANNER_FONT)
         self._load()
 
     # --- Carga y reinicios ---
@@ -34,13 +53,20 @@ class LevelScene(Scene):
         self.enemies = entities.enemies
         self.pickups = entities.pickups
         self.checkpoints = entities.checkpoints
+        self.triggers = entities.triggers
         self.player = Player(self.checkpoint or entities.spawn, self.game.assets)
+        for name in self.game.save["glitches"]:
+            self.player.unlock(name)
         for cp in self.checkpoints:
             cp.active = cp.respawn_point == self.checkpoint
         self.fragments_total = s.FRAGMENTS_PER_LEVEL
         self.camera = Camera(self.tilemap.width, self.tilemap.height)
         self.camera.update(self.player.rect, 0, snap=True)
+        self.particles = Particles(self.rng)
         self.dying = False
+        self.time = 0.0
+        self.skip_frames = 0
+        self.last_frame: pygame.Surface | None = None
 
     def retry(self) -> None:
         self._load()
@@ -64,11 +90,28 @@ class LevelScene(Scene):
             self.game.scenes.push(PauseScene(self.game, self))
             return
         player = self.player
+        player.god_mode = self.game.debug["infinite_life"]
+        was_clipping, was_stunned = player.clipping, player.stun.active
+        micro_before = player.stability.micro_error
+
         player.update(dt, self.game.input, self.tilemap)
+        if player.clipping and not was_clipping:
+            self.particles.emit(player.rect.center, CLIP_PARTICLES, GLITCH_COLORS)
+            self.game.audio.play_sfx("glitch_clip.wav")
+        if player.stun.active and not was_stunned:
+            self._shake(*s.SHAKE_STUN)
+        if player.stability.micro_error == "skip" and micro_before != "skip":
+            self.skip_frames = s.MICRO_ERROR_SKIP_FRAMES
+
         self._combat(dt)
         self._hazards()
         self._collect(dt)
+        self._triggers()
         self.camera.update(player.rect, dt)
+        self.time += dt
+        self.banner.update(dt)
+        self.shake.update(dt)
+        self.particles.update(dt)
 
         if player.dead:
             if not self.dying:
@@ -78,11 +121,16 @@ class LevelScene(Scene):
             if not self.death_timer.active:
                 self.game.scenes.push(DeathScene(self.game, self))
 
+    def _shake(self, intensity: float, duration: float) -> None:
+        if not self.game.reduce_effects:
+            self.shake.start(intensity, duration)
+
     def _hurt(self, amount: int, source_x: float) -> None:
         if self.game.debug["infinite_life"]:
             return
         if self.player.take_damage(amount, source_x):
             self.game.audio.play_sfx("hurt.wav")
+            self._shake(*s.SHAKE_HURT)
 
     def _combat(self, dt: float) -> None:
         player = self.player
@@ -93,6 +141,8 @@ class LevelScene(Scene):
                 player.hit_ids.add(id(enemy))
                 enemy.take_hit(s.SWORD_DAMAGE)
                 self.game.audio.play_sfx("sword.wav")
+                if not enemy.alive:
+                    self.particles.emit(enemy.rect.center, DEATH_PARTICLES, GLITCH_COLORS)
             elif enemy.alive and enemy.rect.colliderect(player.rect):
                 self._hurt(enemy.damage, enemy.rect.centerx)
         self.enemies = [e for e in self.enemies if e.alive]
@@ -136,19 +186,69 @@ class LevelScene(Scene):
         save.write(self.game.save)
         self.game.audio.play_sfx("checkpoint.wav")
 
+    def _triggers(self) -> None:
+        for trigger in self.triggers:
+            if not trigger.fired and trigger.rect.colliderect(self.player.rect):
+                trigger.fired = True
+                self._fire(trigger.event)
+
+    def _fire(self, event: str) -> None:
+        if event == "unlock_clip":
+            if "clip" not in self.game.save["glitches"]:
+                self.game.save["glitches"].append("clip")
+            self.player.unlock("clip")
+            # shortcut: aviso en pantalla; pasa a DialogScene en la fase 5
+            self.banner_text = "Has descubierto un ERROR: Clip  [C]"
+            self.banner.start()
+        else:
+            log.info("Evento aún no soportado: %s", event)
+
     # --- Dibujo ---
 
     def draw(self, surface: pygame.Surface) -> None:
+        if self.skip_frames and self.last_frame and not self.game.reduce_effects:
+            # micro-error: la pantalla "salta" repitiendo el último frame
+            self.skip_frames -= 1
+            surface.blit(self.last_frame, (0, 0))
+            return
         surface.fill(s.COLOR_SKY)
-        offset = self.camera.offset
-        self.tilemap.draw(surface, offset, BEHIND_PLAYER)
+        sx, sy = self.shake.offset
+        offset = (self.camera.offset[0] + sx, self.camera.offset[1] + sy)
+        blink = int(self.time / s.GLITCH_WALL_BLINK) % 2 == 1
+        self.tilemap.draw(surface, offset, BEHIND_PLAYER, invert=("glitch_walls",) if blink else ())
         for entity in (*self.checkpoints, *self.pickups, *self.enemies):
             entity.draw(surface, offset)
         self.player.draw(surface, offset)
+        self.particles.draw(surface, offset)
         self.tilemap.draw(surface, offset, IN_FRONT)
+        self._post_fx(surface)
         if self.game.debug["show_hitboxes"]:
             self._draw_hitboxes(surface, offset)
-        self.hud.draw(surface, self.player.hp, self.fragments_collected, self.fragments_total)
+        player = self.player
+        glitch = player.glitch
+        self.hud.draw(
+            surface,
+            player.hp,
+            self.fragments_collected,
+            self.fragments_total,
+            player.stability.value if glitch else None,
+            glitch.label if glitch else None,
+        )
+        if self.banner.active:
+            text = self.banner_font.render(self.banner_text, False, s.COLOR_GLITCH_GREEN)
+            box = text.get_rect(center=(surface.get_width() // 2, 40)).inflate(8, 4)
+            surface.fill(s.COLOR_OUTLINE, box)
+            surface.blit(text, text.get_rect(center=box.center))
+        self.last_frame = surface.copy()
+
+    def _post_fx(self, surface: pygame.Surface) -> None:
+        if self.game.reduce_effects:
+            return
+        if self.player.stability.unstable:
+            glitch_fx.rgb_split(surface, s.RGB_SPLIT_UNSTABLE)
+        if self.player.clipping:
+            glitch_fx.line_shift(surface, s.CLIP_LINE_SHIFT, self.rng)
+            glitch_fx.noise(surface, s.CLIP_NOISE, self.rng)
 
     def _draw_hitboxes(self, surface: pygame.Surface, offset: tuple[int, int]) -> None:
         def box(rect, color):
@@ -159,3 +259,5 @@ class LevelScene(Scene):
             box(sword, s.COLOR_PIX_PLUME)
         for enemy in self.enemies:
             box(enemy.rect, s.COLOR_GLITCH_MAGENTA)
+        for trigger in self.triggers:
+            box(trigger.rect, s.COLOR_WIN_BLUE)

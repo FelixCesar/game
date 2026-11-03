@@ -1,4 +1,4 @@
-"""Objetos del mapa con los que Pix interactúa: checkpoints (disquetes)."""
+"""Objetos del mapa con los que Pix interactúa: checkpoints (disquetes) y triggers."""
 
 import pygame
 
@@ -27,3 +27,12 @@ class Checkpoint(Entity):
         if self.active:
             box = self.rect.move(-offset[0], -offset[1])
             pygame.draw.rect(surface, s.COLOR_GLITCH_GREEN, box, 1)
+
+
+class Trigger:
+    """Zona invisible que dispara `event` una sola vez cuando Pix entra."""
+
+    def __init__(self, rect: pygame.Rect, event: str) -> None:
+        self.rect = rect
+        self.event = event
+        self.fired = False

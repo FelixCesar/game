@@ -33,6 +33,7 @@ class Tilemap:
         self.rows = rows
         self.layers = layers
         self.objects = list(objects)
+        self._inverted_cache: dict[pygame.Surface, pygame.Surface] = {}
 
     @classmethod
     def from_tmx(cls, path: Path) -> "Tilemap":
@@ -76,13 +77,19 @@ class Tilemap:
             if grid[y][x]
         ]
 
-    def solids_in(self, rect: pygame.Rect) -> list[pygame.Rect]:
-        return [tile for layer in SOLID_LAYERS for tile in self.tiles_in(layer, rect)]
+    def solids_in(self, rect: pygame.Rect, glitch_walls: bool = True) -> list[pygame.Rect]:
+        """Con `glitch_walls=False` (Clip activo) solo cuenta la capa `solid`."""
+        layers = SOLID_LAYERS if glitch_walls else ("solid",)
+        return [tile for layer in layers for tile in self.tiles_in(layer, rect)]
 
     def draw(
-        self, surface: pygame.Surface, offset: tuple[int, int], layers: tuple[str, ...]
+        self,
+        surface: pygame.Surface,
+        offset: tuple[int, int],
+        layers: tuple[str, ...],
+        invert: tuple[str, ...] = (),
     ) -> None:
-        """Dibuja solo los tiles visibles con la cámara en `offset`."""
+        """Dibuja solo los tiles visibles; las capas en `invert` salen con colores invertidos."""
         ox, oy = offset
         view = pygame.Rect(ox, oy, surface.get_width(), surface.get_height())
         for name in layers:
@@ -92,4 +99,15 @@ class Tilemap:
             for tile in self.tiles_in(name, view):
                 image = grid[tile.y // T][tile.x // T]
                 if isinstance(image, pygame.Surface):
+                    if name in invert:
+                        image = self._inverted(image)
                     surface.blit(image, (tile.x - ox, tile.y - oy))
+
+    def _inverted(self, image: pygame.Surface) -> pygame.Surface:
+        if image not in self._inverted_cache:
+            inv = image.copy()
+            pixels = pygame.surfarray.pixels3d(inv)
+            pixels[:] = 255 - pixels
+            del pixels
+            self._inverted_cache[image] = inv
+        return self._inverted_cache[image]

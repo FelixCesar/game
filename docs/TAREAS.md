@@ -54,13 +54,13 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 4 — Glitches y efectos
 
-- [ ] `glitches/base_glitch.py` y barra de estabilidad (coste, regeneración, efectos bajo 25, aturdimiento en 0).
-- [ ] `glitches/clip.py` con la capa `glitch_walls` y el empuje fuera de sólidos.
-- [ ] Selector de glitch (Q/E) y mostrarlo en el HUD.
-- [ ] `fx/glitch_fx.py`: separación RGB, desplazamiento de líneas, ruido, todo con intensidad configurable.
-- [ ] `fx/screen_shake.py`, `fx/particles.py`, parpadeo de `glitch_walls`.
-- [ ] Opción "Reducir efectos" en el menú de opciones.
-- [ ] Tests: `tests/test_stability.py` y `tests/test_clip.py` (nunca queda dentro de un sólido).
+- [x] `glitches/base_glitch.py` y barra de estabilidad (coste, regeneración, efectos bajo 25, aturdimiento en 0).
+- [x] `glitches/clip.py` con la capa `glitch_walls` y el empuje fuera de sólidos.
+- [x] Selector de glitch (Q/E) y mostrarlo en el HUD.
+- [x] `fx/glitch_fx.py`: separación RGB, desplazamiento de líneas, ruido, todo con intensidad configurable.
+- [x] `fx/screen_shake.py`, `fx/particles.py`, parpadeo de `glitch_walls`.
+- [x] Opción "Reducir efectos" en el menú de opciones.
+- [x] Tests: `tests/test_stability.py` y `tests/test_clip.py` (nunca queda dentro de un sólido).
 
 **Aceptación:** con Clip equipado, Pix atraviesa `glitch_walls` y no las paredes normales; la barra baja y se regenera; `pytest` pasa.
 

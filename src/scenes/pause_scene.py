@@ -3,13 +3,12 @@
 import pygame
 
 import settings as s
-from src.core.timer import Timer
 from src.scenes.base_scene import Scene
+from src.scenes.options_scene import OptionsScene
 from src.ui.menus import Menu
 
 OPTIONS = ("Continuar", "Reiniciar nivel", "Opciones", "Salir al menú")
 DIM_ALPHA = 160
-NOTICE_TIME = 1.5
 FONT_SIZE = 16
 
 
@@ -21,10 +20,8 @@ class PauseScene(Scene):
         self.level = level
         self.font = game.assets.font(None, FONT_SIZE)
         self.menu = Menu(OPTIONS, self.font)
-        self.notice = Timer(NOTICE_TIME)
 
     def update(self, dt: float) -> None:
-        self.notice.update(dt)
         if self.game.input.pressed("pause"):
             self.game.scenes.pop()
             return
@@ -35,7 +32,7 @@ class PauseScene(Scene):
             self.game.scenes.pop()
             self.level.restart()
         elif choice == "Opciones":
-            self.notice.start()  # shortcut: las opciones llegan en la fase 4
+            self.game.scenes.push(OptionsScene(self.game))
         elif choice == "Salir al menú":
             self.game.scenes.pop()
             self.game.scenes.pop()
@@ -54,6 +51,3 @@ class PauseScene(Scene):
         )
         surface.blit(frags, frags.get_rect(center=(cx, 92)))
         self.menu.draw(surface, cx, 130)
-        if self.notice.active:
-            text = self.font.render("En construcción", False, s.COLOR_GLITCH_GREEN)
-            surface.blit(text, text.get_rect(center=(cx, 230)))
