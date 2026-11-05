@@ -14,6 +14,7 @@ from src.fx import glitch_fx
 from src.fx.particles import Particles
 from src.fx.screen_shake import ScreenShake
 from src.scenes.base_scene import Scene
+from src.scenes.crash_scene import CrashScene
 from src.scenes.death_scene import DeathScene
 from src.scenes.dialog_scene import DialogScene
 from src.scenes.pause_scene import PauseScene
@@ -64,6 +65,7 @@ class LevelScene(Scene):
         self.player = Player(self.checkpoint or entities.spawn, self.game.assets)
         for name in self.game.save["glitches"]:
             self.player.unlock(name)
+        self.player.loose_pixels = s.LEVELS.get(self.level_id, {}).get("act", 1) >= 2
         for cp in self.checkpoints:
             cp.active = cp.respawn_point == self.checkpoint
         self.fragments_total = s.FRAGMENTS_PER_LEVEL
@@ -103,9 +105,8 @@ class LevelScene(Scene):
             save.write(self.game.save)
             self.game.scenes.replace(LevelScene(self.game, target))
         elif target == "crash":
-            # shortcut: aviso de texto y vuelta al menú; CrashScene llega en la fase 6
-            lines = self.game.assets.dialog("crash_placeholder")
-            self.game.scenes.push(DialogScene(self.game, lines, on_close=self.game.scenes.pop))
+            frozen = self.last_frame or self.game.surface
+            self.game.scenes.replace(CrashScene(self.game, frozen))
         else:
             log.warning("Salida a un destino desconocido: %s", target)
 

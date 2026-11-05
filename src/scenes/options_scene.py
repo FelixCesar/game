@@ -1,4 +1,4 @@
-"""Opciones: Reducir efectos (Sí/No). Se guarda en save.json al cambiarla."""
+"""Opciones de accesibilidad y cuarta pared (Sí/No). Se guardan en save.json al cambiarlas."""
 
 import pygame
 
@@ -9,6 +9,11 @@ from src.ui.menus import Menu
 
 FONT_SIZE = 16
 BACK = "Volver"
+TOGGLES = (
+    ("Reducir efectos", "reduce_effects"),
+    ("Cuarta pared", "fourth_wall"),
+    ("Captura del escritorio", "desktop_capture"),
+)
 
 
 class OptionsScene(Scene):
@@ -18,8 +23,8 @@ class OptionsScene(Scene):
         self.menu = Menu(self._labels(), self.font)
 
     def _labels(self) -> tuple[str, ...]:
-        reduce = "Sí" if self.game.reduce_effects else "No"
-        return (f"Reducir efectos: {reduce}", BACK)
+        toggles = (f"{label}: {'Sí' if self.game.option(key) else 'No'}" for label, key in TOGGLES)
+        return (*toggles, BACK)
 
     def update(self, dt: float) -> None:
         if self.game.input.pressed("pause"):
@@ -29,8 +34,8 @@ class OptionsScene(Scene):
         if choice == BACK:
             self.game.scenes.pop()
         elif choice:
-            options = self.game.save["options"]
-            options["reduce_effects"] = not self.game.reduce_effects
+            key = TOGGLES[self.menu.index][1]
+            self.game.save["options"][key] = not self.game.option(key)
             save.write(self.game.save)
             self.menu.options = self._labels()
 

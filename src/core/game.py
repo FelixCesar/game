@@ -32,9 +32,13 @@ class Game:
         self.debug = {"show_hitboxes": False, "infinite_life": False}
         self.running = True
 
+    def option(self, key: str) -> bool:
+        """Opción del jugador; las que no estén en un guardado antiguo usan el valor por defecto."""
+        return self.save["options"].get(key, save.DEFAULTS["options"][key])
+
     @property
     def reduce_effects(self) -> bool:
-        return self.save["options"].get("reduce_effects", s.REDUCE_EFFECTS)
+        return self.option("reduce_effects")
 
     def run(self) -> None:
         while self.running and not self.scenes.empty:

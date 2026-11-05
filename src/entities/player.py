@@ -3,6 +3,8 @@
 from enum import Enum
 from typing import Protocol
 
+import random
+
 import pygame
 
 import settings as s
@@ -77,6 +79,7 @@ class Player(Entity):
         self.equipped = 0
         self.clipping = False  # lo activa Clip: ignora glitch_walls
         self.god_mode = False  # F3: sin daño (lo fija LevelScene)
+        self.loose_pixels = False  # desde el Acto 2 Pix "ya no pertenece a su juego"
         self.timers = (
             self.coyote,
             self.jump_buffer,
@@ -322,3 +325,10 @@ class Player(Entity):
             if int(self.invincible.remaining / s.BLINK_INTERVAL) % 2:
                 return
         super().draw(surface, offset)
+        if self.loose_pixels:
+            area = self.rect.inflate(8, 8).move(-offset[0], -offset[1])
+            colors = (s.COLOR_GLITCH_MAGENTA, s.COLOR_GLITCH_CYAN, s.COLOR_GLITCH_GREEN)
+            for _ in range(s.LOOSE_PIXELS):
+                x = random.randrange(area.left, area.right)
+                y = random.randrange(area.top, area.bottom)
+                surface.fill(random.choice(colors), (x, y, 1, 1))

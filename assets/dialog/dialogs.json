@@ -17,5 +17,12 @@
     "Cada glitch gasta estabilidad. Si la barra llega a 0, el juego se corrompe."
   ],
   "guardian_intro": ["¡ALTO! Este nivel no está terminado.", "Nadie pasa del Guardián de Prueba."],
-  "crash_placeholder": ["Crown Quest.exe ha dejado de funcionar.", "(La secuencia de crash llega en la fase 6.)"]
+  "desktop_intro": [
+    "Pix: ¿Qué reino es este? Los castillos son... ¿íconos?",
+    "Cursor: Click. Click. Sígueme, cosa pequeña.",
+    "Cursor: Párate sobre un ícono y pulsa ↑ para abrirlo."
+  ],
+  "icon_soon": ["Próximamente en una actualización."],
+  "chrome_locked": ["Google Chrome no responde.", "Cursor: Primero termina el Bloc de Notas."],
+  "notepad_soon": ["El Bloc de Notas todavía se está escribiendo... (fase 7)"]
 }

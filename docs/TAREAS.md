@@ -78,12 +78,12 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 6 — El crash y el escritorio
 
-- [ ] `meta/fourth_wall.py`: captura del escritorio con fallback, nombre de usuario con fallback, sacudir ventana con fallback a sacudir cámara; todo desactivable.
-- [ ] `ui/fake_window.py`: ventanas estilo Windows (barra de título, botones, texto).
-- [ ] `fx/transitions.py`: congelado, pantalla rota que cae, fundidos.
-- [ ] `scenes/crash_scene.py` con los 5 pasos de `NIVELES.md`.
-- [ ] `scenes/desktop_scene.py`: barra de tareas, íconos como plataformas, íconos bloqueados con mensaje, Cursor guía, barrido de Windows Defender.
-- [ ] Pix con píxeles sueltos alrededor desde este punto.
+- [x] `meta/fourth_wall.py`: captura del escritorio con fallback, nombre de usuario con fallback, sacudir ventana con fallback a sacudir cámara; todo desactivable.
+- [x] `ui/fake_window.py`: ventanas estilo Windows (barra de título, botones, texto).
+- [x] `fx/transitions.py`: congelado, pantalla rota que cae, fundidos.
+- [x] `scenes/crash_scene.py` con los 5 pasos de `NIVELES.md`.
+- [x] `scenes/desktop_scene.py`: barra de tareas, íconos como plataformas, íconos bloqueados con mensaje, Cursor guía, barrido de Windows Defender.
+- [x] Pix con píxeles sueltos alrededor desde este punto.
 
 **Aceptación:** al salir del nivel 2 se ve la secuencia de crash completa y Pix aterriza en el escritorio; el ícono de Bloc de Notas es accesible y Chrome está bloqueado.
 

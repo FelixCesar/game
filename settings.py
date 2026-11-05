@@ -124,10 +124,22 @@ OFFLINE_AUTOSCROLL_TIME = 60
 OFFLINE_SCROLL_SPEED = (100, 160)
 
 # --- Cuarta pared y accesibilidad ---
+# Valores por defecto de las opciones (el jugador los cambia en Opciones y van a save.json)
+FOURTH_WALL = True  # saludar por el nombre de usuario y sacudir la ventana
 FOURTH_WALL_CAPTURE = False  # captura del escritorio real; apagada por privacidad (DECISIONES.md)
-FOURTH_WALL_USERNAME = True
-FOURTH_WALL_SHAKE = True
 REDUCE_EFFECTS = False
+
+# --- Crash y escritorio (Acto 2) ---
+CRASH_FREEZE_TIME = 2.0
+CRASH_SHATTER_TIME = 1.6
+CRASH_HELLO_TIME = 2.5
+CRASH_GLITCH_MAX = 4  # px de separación RGB al final del congelado
+CRASH_PIECES = (8, 5)  # columnas × filas de trozos de pantalla
+WINDOW_SHAKE = (8, 0.8)  # px, s (o sacudida de cámara si no se puede mover la ventana)
+TASKBAR_HEIGHT = 14  # 270 - 256: su borde superior coincide con la fila 16 de tiles
+DEFENDER_SWEEP_TIME = 3.0
+LOOSE_PIXELS = 4  # píxeles sueltos alrededor de Pix desde el Acto 2
+CURSOR_BOB = 3
 
 # --- Paletas (ARTE_Y_AUDIO.md) ---
 COLOR_SKY = (0x5F, 0xCD, 0xE4)

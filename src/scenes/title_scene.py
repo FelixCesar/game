@@ -4,6 +4,7 @@ import pygame
 
 import settings as s
 from src.scenes.base_scene import Scene
+from src.scenes.desktop_scene import DesktopScene
 from src.scenes.level_scene import LevelScene
 from src.scenes.options_scene import OptionsScene
 from src.ui.menus import Menu
@@ -34,6 +35,9 @@ class TitleScene(Scene):
             self.game.quit()
         elif option == "Jugar":
             level = self.game.save["level"]
+            if level == "desktop":
+                self.game.scenes.push(DesktopScene(self.game))
+                return
             if level not in s.LEVELS:
                 level = s.LEVEL_ORDER[0]
             self.game.scenes.push(LevelScene(self.game, level))

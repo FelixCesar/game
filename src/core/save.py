@@ -6,6 +6,8 @@ import logging
 import os
 from pathlib import Path
 
+import settings as s
+
 log = logging.getLogger(__name__)
 
 DEFAULTS: dict = {
@@ -14,7 +16,15 @@ DEFAULTS: dict = {
     "fragments": [],  # ids "nivel:id"
     "dev_notes": [],
     "endings": [],
-    "options": {"music_volume": 0.7, "sfx_volume": 0.8, "scale": 3, "reduce_effects": False},
+    "flags": [],  # hitos de la historia: "desktop_intro", "notepad_done"...
+    "options": {
+        "music_volume": 0.7,
+        "sfx_volume": 0.8,
+        "scale": 3,
+        "reduce_effects": s.REDUCE_EFFECTS,
+        "fourth_wall": s.FOURTH_WALL,
+        "desktop_capture": s.FOURTH_WALL_CAPTURE,
+    },
 }
 
 

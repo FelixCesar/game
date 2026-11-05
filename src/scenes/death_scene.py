@@ -2,14 +2,10 @@
 
 import pygame
 
-import settings as s
 from src.scenes.base_scene import Scene
-from src.ui.menus import Menu
+from src.ui.fake_window import FONT_SIZE, FakeWindow
 
-OPTIONS = ("Reintentar", "Cerrar programa")
-WINDOW_SIZE = (260, 110)
-TITLE_BAR = 14
-FONT_SIZE = 14
+BUTTONS = ("Reintentar", "Cerrar programa")
 
 
 class DeathScene(Scene):
@@ -18,14 +14,14 @@ class DeathScene(Scene):
     def __init__(self, game, level) -> None:
         super().__init__(game)
         self.level = level
-        self.font = game.assets.font(None, FONT_SIZE)
-        self.menu = Menu(OPTIONS, self.font)
+        font = game.assets.font(None, FONT_SIZE)
+        self.window = FakeWindow(font, "player.exe", ["ERROR: player.exe dejó de funcionar."], BUTTONS)
 
     def on_enter(self) -> None:
         self.game.audio.play_sfx("error.wav")
 
     def update(self, dt: float) -> None:
-        choice = self.menu.update(self.game.input)
+        choice = self.window.update(self.game.input)
         if choice == "Reintentar":
             self.game.scenes.pop()
             self.level.retry()
@@ -34,16 +30,4 @@ class DeathScene(Scene):
             self.game.scenes.pop()
 
     def draw(self, surface: pygame.Surface) -> None:
-        # shortcut: ventana dibujada a mano; pasa a ui/fake_window.py en la fase 6
-        box = pygame.Rect((0, 0), WINDOW_SIZE)
-        box.center = surface.get_rect().center
-        surface.fill(s.COLOR_WINDOW, box)
-        surface.fill(s.COLOR_WIN_BLUE, (box.x, box.y, box.w, TITLE_BAR))
-        pygame.draw.rect(surface, s.COLOR_WINDOW_BORDER, box, 1)
-        title = self.font.render("player.exe", False, (255, 255, 255))
-        surface.blit(title, (box.x + 4, box.y + 2))
-        msg = self.font.render("ERROR: player.exe dejó de funcionar", False, s.COLOR_TEXT)
-        surface.blit(msg, msg.get_rect(center=(box.centerx, box.y + 34)))
-        self.menu.draw(
-            surface, box.centerx, box.y + 64, color=s.COLOR_TEXT, selected_color=s.COLOR_WIN_BLUE
-        )
+        self.window.draw(surface, surface.get_rect().center)

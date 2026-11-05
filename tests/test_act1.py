@@ -7,6 +7,7 @@ import settings as s
 from src.core.game import Game
 from src.entities.bosses.test_guardian import TestGuardian
 from src.entities.player import Player
+from src.scenes.crash_scene import CrashScene
 from src.scenes.dialog_scene import DialogScene
 from src.scenes.level_scene import LevelScene
 from src.scenes.title_scene import TitleScene
@@ -205,8 +206,5 @@ def test_level2_exit_locked_until_boss_dies() -> None:
     level.player.rect.center = exit_.rect.center
     level.player.pos.update(level.player.rect.topleft)
     game.tick()
-    assert isinstance(game.scenes.top, DialogScene)  # aviso del crash (fase 6)
-    while isinstance(game.scenes.top, DialogScene):
-        press(game, pygame.K_RETURN)
-    assert isinstance(game.scenes.top, TitleScene)
+    assert isinstance(game.scenes.top, CrashScene)
     pygame.quit()
