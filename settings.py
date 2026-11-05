@@ -19,6 +19,7 @@ MAX_DT = 1 / 30
 # --- Mundo ---
 TILE_SIZE = 16
 MAPS_DIR = ASSETS_DIR / "maps"
+LEVEL_ORDER = ("level1", "level2")
 CAMERA_SMOOTHING = 8  # 1/s: cuánto se acerca la cámara a Pix por segundo
 ANIM_FPS = 10
 
@@ -70,6 +71,21 @@ GUARD_CHARGE_TIME, GUARD_REST_TIME = 0.8, 1.0
 # --- Pickups ---
 PICKUP_BOB_AMPLITUDE, PICKUP_BOB_SPEED = 2, 4.0
 FRAGMENTS_PER_LEVEL = 3
+TORCH_AMPLITUDE, TORCH_FREQUENCY = 24, 0.5  # px, ciclos por segundo
+
+# --- Jefes ---
+BOSS_BANNER_TIME = 2.5
+GUARDIAN_HP = 8
+GUARDIAN_PHASE2_HP = 4
+GUARDIAN_SPEED = 30
+GUARDIAN_SLASH_INTERVAL = 2.0
+GUARDIAN_WINDUP = 0.4  # parpadeo de aviso antes del tajo
+GUARDIAN_SLASH_TIME = 0.2
+GUARDIAN_SLASH_RANGE = 3 * TILE_SIZE
+GUARDIAN_SLASH_HITBOX = (20, 14)
+GUARDIAN_SHIELD_TIME = 2.0  # fase 2: escudo arriba / abajo, alternando
+GUARDIAN_SHIELD_SIZE = (44, 44)
+GUARDIAN_JUMP_VELOCITY = -260
 
 # --- Barra de estabilidad ---
 STABILITY_MAX = 100
@@ -135,4 +151,11 @@ COLOR_WINDOW_BORDER = (0xCC, 0xCC, 0xCC)
 COLOR_TEXT = (0x1A, 0x1A, 0x1A)
 
 COLOR_OFFLINE_BG = (0xF7, 0xF7, 0xF7)
+COLOR_CASTLE_BG = (0x3F, 0x3F, 0x74)
+
+# Música y fondo por nivel (los niveles que no estén aquí usan el cielo y sin música)
+LEVELS = {
+    "level1": {"music": "level1.ogg", "bg": COLOR_SKY},
+    "level2": {"music": "level2.ogg", "bg": COLOR_CASTLE_BG},
+}
 COLOR_DINO = (0x53, 0x53, 0x53)

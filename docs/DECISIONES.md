@@ -21,3 +21,9 @@ Cuando la documentación sea ambigua o haya que elegir entre opciones, anota aqu
 | 2026-11-02 | Un glitch se puede usar aunque la barra no alcance para el coste: la barra baja a 0 y Pix queda aturdido 1,5 s y pierde 1 corazón | Es el castigo que describe el GDD por abusar de los glitches | MECANICAS.md |
 | 2026-11-02 | "Reducir efectos" apaga la separación RGB, el ruido, el desplazamiento de líneas, la sacudida y el salto de frames; el parpadeo de `glitch_walls` se mantiene | El parpadeo es información de juego (qué paredes se atraviesan) | ARTE_Y_AUDIO.md |
 | 2026-11-02 | Los `trigger` del mapa se implementan en la fase 4 (no en la 5) y el aviso de desbloqueo es un cartel temporal hasta tener DialogScene | Hacía falta para desbloquear Clip en el mapa de pruebas | TAREAS.md |
+| 2026-11-04 | Los mapas se generan con `tools/build_maps.py` (tramos en código) en vez de dibujarse en Tiled | Diseño reproducible y verificable con pruebas; un mapa editado a mano en Tiled se quita de `MAPS` para no sobrescribirlo | NIVELES.md |
+| 2026-11-04 | El tileset placeholder gana un 6.º tile (tabla de madera) para las plataformas de un sentido | Antes eran iguales que la piedra y no se distinguían | ARTE_Y_AUDIO.md |
+| 2026-11-04 | Las salidas (`exit`) no funcionan mientras quede un jefe vivo en el nivel | Así "el borde sin pared" del nivel 2 solo se abre al vencer al Guardián | NIVELES.md |
+| 2026-11-04 | Guardián, fase 2: "salta al centro" = salta a su posición inicial, que en el mapa es el centro de la arena | Evita una propiedad extra en Tiled | PERSONAJES.md |
+| 2026-11-04 | "Jugar" continúa en el nivel guardado (`save.json`), o en `level1` si no hay | El guardado ya registra el nivel; no hace falta un menú de partidas | title_scene.py |
+| 2026-11-04 | Nivel 2: suelo en la fila 12 (no 14) para que quepa la sala secreta bajo el suelo glitch | Con el suelo en la fila 14 no había altura para la sala | NIVELES.md |

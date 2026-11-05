@@ -1,4 +1,4 @@
-"""Escena genérica de nivel de plataformas: carga un .tmx, Pix, enemigos, pickups y checkpoints."""
+"""Escena genérica de nivel: carga un .tmx con Pix, enemigos, jefes, pickups, diálogos y salidas."""
 
 import logging
 import random
@@ -15,6 +15,7 @@ from src.fx.particles import Particles
 from src.fx.screen_shake import ScreenShake
 from src.scenes.base_scene import Scene
 from src.scenes.death_scene import DeathScene
+from src.scenes.dialog_scene import DialogScene
 from src.scenes.pause_scene import PauseScene
 from src.ui.hud import Hud
 from src.world.level_loader import build_entities
@@ -27,6 +28,8 @@ BANNER_FONT = 16
 GLITCH_COLORS = (s.COLOR_GLITCH_MAGENTA, s.COLOR_GLITCH_CYAN, s.COLOR_GLITCH_GREEN)
 DEATH_PARTICLES = 12
 CLIP_PARTICLES = 16
+BOSS_PARTICLES = 48
+TALK_REACH = 6  # px extra a cada lado para poder hablar con un NPC o cartel
 
 
 class LevelScene(Scene):
@@ -54,6 +57,10 @@ class LevelScene(Scene):
         self.pickups = entities.pickups
         self.checkpoints = entities.checkpoints
         self.triggers = entities.triggers
+        self.talkers = entities.talkers
+        self.exits = entities.exits
+        self.camera_locks = entities.camera_locks
+        self.bosses = entities.bosses
         self.player = Player(self.checkpoint or entities.spawn, self.game.assets)
         for name in self.game.save["glitches"]:
             self.player.unlock(name)
@@ -67,6 +74,12 @@ class LevelScene(Scene):
         self.time = 0.0
         self.skip_frames = 0
         self.last_frame: pygame.Surface | None = None
+        self._play_level_music()
+
+    def _play_level_music(self) -> None:
+        music = s.LEVELS.get(self.level_id, {}).get("music")
+        if music:
+            self.game.audio.play_music(music)
 
     def retry(self) -> None:
         self._load()
@@ -77,6 +90,24 @@ class LevelScene(Scene):
 
     def debug_reload(self) -> None:
         self._load()
+
+    def debug_next_level(self) -> None:
+        order = s.LEVEL_ORDER
+        i = order.index(self.level_id) + 1 if self.level_id in order else len(order)
+        self._go(order[i] if i < len(order) else "crash")
+
+    def _go(self, target: str) -> None:
+        """Sale del nivel hacia otro nivel o hacia una escena especial."""
+        if target in s.LEVELS:
+            self.game.save["level"] = target
+            save.write(self.game.save)
+            self.game.scenes.replace(LevelScene(self.game, target))
+        elif target == "crash":
+            # shortcut: aviso de texto y vuelta al menú; CrashScene llega en la fase 6
+            lines = self.game.assets.dialog("crash_placeholder")
+            self.game.scenes.push(DialogScene(self.game, lines, on_close=self.game.scenes.pop))
+        else:
+            log.warning("Salida a un destino desconocido: %s", target)
 
     @property
     def fragments_collected(self) -> int:
@@ -107,12 +138,21 @@ class LevelScene(Scene):
         self._hazards()
         self._collect(dt)
         self._triggers()
+        self._arena()
         self.camera.update(player.rect, dt)
         self.time += dt
         self.banner.update(dt)
         self.shake.update(dt)
         self.particles.update(dt)
 
+        if not player.dead:
+            if self.game.input.pressed("interact") and (talker := self._talker_near()):
+                lines = self.game.assets.dialog(talker.dialog_id)
+                self.game.scenes.push(DialogScene(self.game, lines))
+            for exit_ in self.exits:
+                if exit_.rect.colliderect(player.rect) and not self.bosses:
+                    self._go(exit_.target)
+                    return
         if player.dead:
             if not self.dying:
                 self.dying = True
@@ -137,15 +177,62 @@ class LevelScene(Scene):
         sword = player.sword_rect()
         for enemy in self.enemies:
             enemy.update(dt, player, self.tilemap)
-            if sword and id(enemy) not in player.hit_ids and sword.colliderect(enemy.rect):
+            self._block(enemy.blocker())
+            hittable = sword and id(enemy) not in player.hit_ids and enemy.can_be_hit(player)
+            if hittable and sword.colliderect(enemy.rect):
                 player.hit_ids.add(id(enemy))
                 enemy.take_hit(s.SWORD_DAMAGE)
                 self.game.audio.play_sfx("sword.wav")
                 if not enemy.alive:
-                    self.particles.emit(enemy.rect.center, DEATH_PARTICLES, GLITCH_COLORS)
+                    self._on_enemy_killed(enemy)
             elif enemy.alive and enemy.rect.colliderect(player.rect):
                 self._hurt(enemy.damage, enemy.rect.centerx)
+            attack = enemy.attack_rect()
+            if attack and attack.colliderect(player.rect):
+                self._hurt(enemy.damage, enemy.rect.centerx)
         self.enemies = [e for e in self.enemies if e.alive]
+
+    def _block(self, wall: pygame.Rect | None) -> None:
+        """Saca a Pix de una zona sólida de un enemigo (escudo) salvo que use Clip."""
+        player = self.player
+        if not wall or player.clipping or not wall.colliderect(player.rect):
+            return
+        if player.rect.centerx < wall.centerx:
+            player.rect.right = wall.left
+        else:
+            player.rect.left = wall.right
+        player.pos.x = player.rect.x
+        player.vel.x = 0
+
+    def _on_enemy_killed(self, enemy) -> None:
+        if enemy in self.bosses:
+            self.bosses.remove(enemy)
+            self.particles.emit(enemy.rect.center, BOSS_PARTICLES, GLITCH_COLORS, speed=140)
+            self._show_banner(f"¡{enemy.NAME} derrotado!")
+            self._play_level_music()
+        else:
+            self.particles.emit(enemy.rect.center, DEATH_PARTICLES, GLITCH_COLORS)
+
+    def _arena(self) -> None:
+        """Fija la cámara dentro de un `camera_lock` y despierta al jefe que esté en él."""
+        player = self.player
+        lock = next((r for r in self.camera_locks if r.contains(player.rect)), None)
+        self.camera.bounds = lock or pygame.Rect(0, 0, self.tilemap.width, self.tilemap.height)
+        for boss in self.bosses:
+            if lock and not boss.active and lock.colliderect(boss.rect):
+                boss.activate()
+                self.game.audio.play_music("boss.ogg")
+                if boss.intro_dialog:
+                    lines = self.game.assets.dialog(boss.intro_dialog)
+                    self.game.scenes.push(DialogScene(self.game, lines))
+
+    def _talker_near(self):
+        reach = self.player.rect.inflate(2 * TALK_REACH, 0)
+        return next((t for t in self.talkers if t.rect.colliderect(reach)), None)
+
+    def _show_banner(self, text: str) -> None:
+        self.banner_text = text
+        self.banner.start(s.BOSS_BANNER_TIME)
 
     def _hazards(self) -> None:
         player = self.player
@@ -197,9 +284,7 @@ class LevelScene(Scene):
             if "clip" not in self.game.save["glitches"]:
                 self.game.save["glitches"].append("clip")
             self.player.unlock("clip")
-            # shortcut: aviso en pantalla; pasa a DialogScene en la fase 5
-            self.banner_text = "Has descubierto un ERROR: Clip  [C]"
-            self.banner.start()
+            self.game.scenes.push(DialogScene(self.game, self.game.assets.dialog("unlock_clip")))
         else:
             log.info("Evento aún no soportado: %s", event)
 
@@ -211,13 +296,17 @@ class LevelScene(Scene):
             self.skip_frames -= 1
             surface.blit(self.last_frame, (0, 0))
             return
-        surface.fill(s.COLOR_SKY)
+        surface.fill(s.LEVELS.get(self.level_id, {}).get("bg", s.COLOR_SKY))
         sx, sy = self.shake.offset
         offset = (self.camera.offset[0] + sx, self.camera.offset[1] + sy)
         blink = int(self.time / s.GLITCH_WALL_BLINK) % 2 == 1
         self.tilemap.draw(surface, offset, BEHIND_PLAYER, invert=("glitch_walls",) if blink else ())
-        for entity in (*self.checkpoints, *self.pickups, *self.enemies):
+        for entity in (*self.talkers, *self.checkpoints, *self.pickups, *self.enemies):
             entity.draw(surface, offset)
+        if (talker := self._talker_near()) and not self.player.dead:
+            # flecha "pulsa ↑" dibujada: la fuente por defecto no tiene el carácter
+            x, y = talker.rect.centerx - offset[0], talker.rect.top - offset[1] - 3
+            pygame.draw.polygon(surface, s.COLOR_PIX_PLUME, [(x, y - 4), (x - 3, y), (x + 3, y)])
         self.player.draw(surface, offset)
         self.particles.draw(surface, offset)
         self.tilemap.draw(surface, offset, IN_FRONT)
@@ -234,6 +323,9 @@ class LevelScene(Scene):
             player.stability.value if glitch else None,
             glitch.label if glitch else None,
         )
+        for boss in self.bosses:
+            if boss.active:
+                boss.draw_bar(surface, self.banner_font)
         if self.banner.active:
             text = self.banner_font.render(self.banner_text, False, s.COLOR_GLITCH_GREEN)
             box = text.get_rect(center=(surface.get_width() // 2, 40)).inflate(8, 4)

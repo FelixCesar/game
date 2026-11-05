@@ -66,13 +66,13 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 5 — Acto 1 de la demo
 
-- [ ] `scenes/dialog_scene.py` + `assets/dialog/dialogs.json`; NPC Aldeano Lorem y Carteles TODO.
-- [ ] Mapa `level1.tmx` (Pradera Real) según `NIVELES.md`, con 3 fragmentos.
-- [ ] Mapa `level2.tmx` (Castillo) con el `trigger: unlock_clip`, los 3 puzzles y la arena.
-- [ ] Antorchas flotantes.
-- [ ] `bosses/boss_base.py` (barra de vida con nombre, fases, pantalla de derrota).
-- [ ] Jefe Guardián de Prueba con sus 2 fases.
-- [ ] Música por nivel.
+- [x] `scenes/dialog_scene.py` + `assets/dialog/dialogs.json`; NPC Aldeano Lorem y Carteles TODO.
+- [x] Mapa `level1.tmx` (Pradera Real) según `NIVELES.md`, con 3 fragmentos.
+- [x] Mapa `level2.tmx` (Castillo) con el `trigger: unlock_clip`, los 3 puzzles y la arena.
+- [x] Antorchas flotantes.
+- [x] `bosses/boss_base.py` (barra de vida con nombre, fases, pantalla de derrota).
+- [x] Jefe Guardián de Prueba con sus 2 fases.
+- [x] Música por nivel.
 
 **Aceptación:** se juega del menú al final del nivel 2 venciendo al Guardián; se puede completar sin usar debug.
 

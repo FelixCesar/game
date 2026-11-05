@@ -1,5 +1,6 @@
 """Carga de imágenes, sonidos y fuentes con caché y fallback."""
 
+import json
 import logging
 from pathlib import Path
 
@@ -18,6 +19,7 @@ class Assets:
         self._images: dict[str, pygame.Surface] = {}
         self._sounds: dict[str, pygame.mixer.Sound | None] = {}
         self._fonts: dict[tuple[str | None, int], pygame.font.Font] = {}
+        self._dialogs: dict[str, list[str]] | None = None
 
     def image(self, rel: str) -> pygame.Surface:
         """Si falta el archivo devuelve un cuadro magenta y avisa una vez."""
@@ -44,6 +46,18 @@ class Assets:
                     log.warning("Sonido no encontrado: %s", rel)
             self._sounds[rel] = sound
         return self._sounds[rel]
+
+    def dialog(self, dialog_id: str) -> list[str]:
+        """Líneas de `assets/dialog/dialogs.json`; si falta el id, una línea de aviso."""
+        if self._dialogs is None:
+            try:
+                self._dialogs = json.loads((self.root / "dialog/dialogs.json").read_text("utf-8"))
+            except (OSError, ValueError):
+                log.warning("No se pudo leer dialogs.json")
+                self._dialogs = {}
+        if dialog_id not in self._dialogs:
+            log.warning("Diálogo no encontrado: %s", dialog_id)
+        return self._dialogs.get(dialog_id, [f"[{dialog_id}]"])
 
     def font(self, rel: str | None, size: int) -> pygame.font.Font:
         """Fuente de `assets/`; si falta (o rel es None) usa la de Pygame."""

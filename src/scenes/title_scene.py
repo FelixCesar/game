@@ -33,8 +33,10 @@ class TitleScene(Scene):
         if option == "Salir":
             self.game.quit()
         elif option == "Jugar":
-            # shortcut: abre el mapa de pruebas; pasa a level1 en la fase 5
-            self.game.scenes.push(LevelScene(self.game, "test"))
+            level = self.game.save["level"]
+            if level not in s.LEVELS:
+                level = s.LEVEL_ORDER[0]
+            self.game.scenes.push(LevelScene(self.game, level))
         else:
             self.game.scenes.push(OptionsScene(self.game))
 

@@ -1,0 +1,21 @@
+{
+  "lorem": [
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
+    "¡Oh! Perdón, alguien olvidó escribir mi texto.",
+    "Usa ← → para moverte y ESPACIO para saltar.",
+    "Con X atacas con la espada. Pulsa rápido para un combo.",
+    "SHIFT hace un dash. Te servirá para los huecos grandes.",
+    "Toca los disquetes para guardar. ¡Buena suerte, héroe!"
+  ],
+  "sign_todo_enemy": ["TODO: poner enemigo aquí."],
+  "sign_dash": ["Este hueco es demasiado largo para un salto.", "Salta y pulsa SHIFT en el aire."],
+  "sign_bridge": ["TODO: terminar este puente antes del lanzamiento."],
+  "sign_castle": ["Castillo Sin Terminar.", "TODO: texturas, antorchas con soporte, jefe final."],
+  "unlock_clip": [
+    "Has descubierto un ERROR: Clip.",
+    "Pulsa C para atravesar las paredes que parpadean.",
+    "Cada glitch gasta estabilidad. Si la barra llega a 0, el juego se corrompe."
+  ],
+  "guardian_intro": ["¡ALTO! Este nivel no está terminado.", "Nadie pasa del Guardián de Prueba."],
+  "crash_placeholder": ["Crown Quest.exe ha dejado de funcionar.", "(La secuencia de crash llega en la fase 6.)"]
+}

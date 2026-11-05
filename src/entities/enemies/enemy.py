@@ -13,6 +13,7 @@ class Enemy(Entity):
     SPRITE = ""
     HP = 1
     SIZE = (12, 12)
+    INVULNERABLE = False  # obstáculos como la antorcha: la espada no les hace nada
 
     def __init__(self, x: float, y: float, props: dict, assets: Assets | None = None) -> None:
         w, h = self.SIZE
@@ -26,10 +27,24 @@ class Enemy(Entity):
             self.animator = Animator(assets.image(f"sprites/{self.SPRITE}.png"))
 
     def take_hit(self, damage: int) -> None:
+        if self.INVULNERABLE:
+            return
         self.hp -= damage
         self.flash.start()
         if self.hp <= 0:
             self.alive = False
+
+    # Ganchos para jefes: la escena los consulta para todos los enemigos.
+    def can_be_hit(self, player: Entity) -> bool:
+        return True
+
+    def attack_rect(self) -> pygame.Rect | None:
+        """Hitbox de un ataque aparte del contacto (p. ej. un tajo)."""
+        return None
+
+    def blocker(self) -> pygame.Rect | None:
+        """Zona sólida para Pix salvo con Clip (p. ej. un escudo)."""
+        return None
 
     def update(self, dt: float, player: Entity, tilemap: Tilemap) -> None:
         self.flash.update(dt)
@@ -55,7 +70,10 @@ class Enemy(Entity):
             self.pos.x -= self.facing * speed * dt
             self.rect.x = round(self.pos.x)
             self.facing = -self.facing
+        self.fall(dt, tilemap)
 
+    def fall(self, dt: float, tilemap: Tilemap) -> None:
+        """Gravedad y aterrizaje sobre sólidos y plataformas."""
         self.vel.y = min(self.vel.y + s.GRAVITY * dt, s.MAX_FALL_SPEED)
         self.pos.y += self.vel.y * dt
         self.rect.y = round(self.pos.y)

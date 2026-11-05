@@ -9,7 +9,7 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 DEFAULTS: dict = {
-    "level": "test",
+    "level": "level1",
     "glitches": [],
     "fragments": [],  # ids "nivel:id"
     "dev_notes": [],

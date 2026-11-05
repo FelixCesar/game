@@ -1,4 +1,4 @@
-"""Objetos del mapa con los que Pix interactúa: checkpoints (disquetes) y triggers."""
+"""Objetos del mapa con los que Pix interactúa: checkpoints, triggers, carteles y salidas."""
 
 import pygame
 
@@ -36,3 +36,21 @@ class Trigger:
         self.rect = rect
         self.event = event
         self.fired = False
+
+
+class Sign(Entity):
+    """Cartel con texto de desarrollador; se lee con ↑ estando cerca."""
+
+    def __init__(self, x: float, y: float, dialog_id: str, assets: Assets | None = None) -> None:
+        super().__init__(x, y, s.TILE_SIZE, s.TILE_SIZE)
+        self.dialog_id = dialog_id
+        if assets:
+            self.animator = Animator(assets.image("sprites/sign.png"))
+
+
+class Exit:
+    """Salida a `target` (id de nivel o escena). No funciona mientras quede un jefe vivo."""
+
+    def __init__(self, rect: pygame.Rect, target: str) -> None:
+        self.rect = rect
+        self.target = target

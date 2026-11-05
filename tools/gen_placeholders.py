@@ -35,7 +35,8 @@ ENEMIES = {
     "letter": (s.COLOR_TEXT, "L"),
     "cactus": (s.COLOR_DINO, "C"),
     "pterodactyl": (s.COLOR_DINO, "P"),
-    "test_guardian": (s.COLOR_STONE, "G"),
+    "npc_lorem": ((0xD9, 0xA0, 0x66), "?"),
+    "sign": (s.COLOR_DIRT, "T"),
 }
 
 DESKTOP_ICONS = {
@@ -83,8 +84,11 @@ def pix_strip(frames: int) -> pygame.Surface:
 
 
 def tileset() -> pygame.Surface:
-    """Tileset en una fila: pasto, tierra, piedra, glitch_wall (rayado), hazard (rojo)."""
-    sheet = pygame.Surface((T * 5, T))
+    """Tileset en una fila: pasto, tierra, piedra, glitch_wall (rayado), hazard (rojo), plataforma.
+
+    El orden fija los gid de los mapas (1-6); ver tools/build_maps.py.
+    """
+    sheet = pygame.Surface((T * 6, T), pygame.SRCALPHA)
     for i, color in enumerate((s.COLOR_GRASS, s.COLOR_DIRT, s.COLOR_STONE)):
         sheet.fill(color, (i * T, 0, T, T))
     glitch = pygame.Rect(3 * T, 0, T, T)
@@ -96,7 +100,22 @@ def tileset() -> pygame.Surface:
     sheet.fill((0xC0, 0x20, 0x20), (4 * T, 0, T, T))
     for i in range(5):
         pygame.draw.rect(sheet, s.COLOR_OUTLINE, (i * T, 0, T, T), 1)
+    # plataforma de un sentido: tabla fina de madera, para distinguirla de la piedra
+    sheet.fill(s.COLOR_DIRT, (5 * T, 0, T, 5))
+    sheet.fill(s.COLOR_PIX_PLUME, (5 * T, 0, T, 1))
+    pygame.draw.rect(sheet, s.COLOR_OUTLINE, (5 * T, 0, T, 5), 1)
     return sheet
+
+
+def guardian() -> pygame.Surface:
+    """Guardián de Prueba 28x28: mitad caballero de piedra, mitad wireframe."""
+    surf = pygame.Surface((28, 28), pygame.SRCALPHA)
+    surf.fill(s.COLOR_STONE, (2, 2, 12, 26))
+    surf.fill(s.COLOR_PIX_CAPE, (4, 6, 8, 2))  # visera
+    pygame.draw.rect(surf, s.COLOR_GLITCH_GREEN, (14, 2, 12, 26), 1)
+    pygame.draw.line(surf, s.COLOR_GLITCH_GREEN, (14, 2), (26, 28))
+    pygame.draw.line(surf, s.COLOR_GLITCH_GREEN, (26, 2), (14, 28))
+    return surf
 
 
 def dino() -> pygame.Surface:
@@ -145,6 +164,7 @@ def build() -> dict[str, pygame.Surface]:
     small = pygame.font.Font(None, 10)
     out["sprites/fragment.png"] = letter_square((12, 12), s.COLOR_OUTLINE, "</>", small)
     out["sprites/checkpoint.png"] = floppy()
+    out["sprites/test_guardian.png"] = guardian()
     for name, (color, letter) in DESKTOP_ICONS.items():
         out[f"ui/icon_{name}.png"] = letter_square((T, T), color, letter, font)
     return out

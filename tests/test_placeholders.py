@@ -7,5 +7,5 @@ def test_placeholder_sizes() -> None:
     images = build()
     assert images["sprites/pix_run.png"].get_size() == (16 * PIX_ANIMATIONS["run"], 16)
     assert images["sprites/dino.png"].get_size() == (48, 52)
-    assert images["tiles/placeholder.png"].get_size() == (80, 16)
+    assert images["tiles/placeholder.png"].get_size() == (96, 16)
     assert images["sprites/missing_guard.png"].get_size() == (16, 16)
