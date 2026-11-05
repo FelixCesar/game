@@ -21,9 +21,11 @@ class Shatter:
         for row in range(rows):
             for col in range(cols):
                 rect = pygame.Rect(col * w, row * h, w, h)
+                piece = pygame.Surface(rect.size, pygame.SRCALPHA)  # sin esquinas negras al girar
+                piece.blit(image, (0, 0), rect)
                 self.pieces.append(
                     {
-                        "image": image.subsurface(rect).copy(),
+                        "image": piece,
                         "pos": pygame.Vector2(rect.center),
                         "vel": pygame.Vector2(rng.uniform(-PIECE_PUSH, PIECE_PUSH), 0),
                         "angle": 0.0,

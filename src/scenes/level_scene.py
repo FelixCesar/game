@@ -31,6 +31,8 @@ DEATH_PARTICLES = 12
 CLIP_PARTICLES = 16
 BOSS_PARTICLES = 48
 TALK_REACH = 6  # px extra a cada lado para poder hablar con un NPC o cartel
+CARET_BLINK = 0.4
+ERASED_ALPHA = 60  # la zona que ya borró el Cursor de texto se ve gris
 
 
 class LevelScene(Scene):
@@ -62,6 +64,11 @@ class LevelScene(Scene):
         self.exits = entities.exits
         self.camera_locks = entities.camera_locks
         self.bosses = entities.bosses
+        self.letter_keys = entities.letter_keys
+        self.chasers = entities.chasers
+        self.antennas = entities.antennas
+        self.next_letter = 0
+        self.word_done = not self.letter_keys  # niveles sin reto de palabra: salida libre
         self.player = Player(self.checkpoint or entities.spawn, self.game.assets)
         for name in self.game.save["glitches"]:
             self.player.unlock(name)
@@ -94,19 +101,28 @@ class LevelScene(Scene):
         self._load()
 
     def debug_next_level(self) -> None:
-        order = s.LEVEL_ORDER
-        i = order.index(self.level_id) + 1 if self.level_id in order else len(order)
-        self._go(order[i] if i < len(order) else "crash")
+        self._go(s.LEVELS.get(self.level_id, {}).get("next", "crash"))
 
     def _go(self, target: str) -> None:
         """Sale del nivel hacia otro nivel o hacia una escena especial."""
+        # imports aquí: estas escenas importan a su vez LevelScene
+        from src.scenes.credits_scene import CreditsScene
+        from src.scenes.desktop_scene import DesktopScene
+        from src.scenes.levels import open_level
+
         if target in s.LEVELS:
             self.game.save["level"] = target
             save.write(self.game.save)
-            self.game.scenes.replace(LevelScene(self.game, target))
+            self.game.scenes.replace(open_level(self.game, target))
         elif target == "crash":
             frozen = self.last_frame or self.game.surface
             self.game.scenes.replace(CrashScene(self.game, frozen))
+        elif target == "desktop":
+            self.game.save["level"] = "desktop"
+            save.write(self.game.save)
+            self.game.scenes.replace(DesktopScene(self.game))
+        elif target == "credits":
+            self.game.scenes.replace(CreditsScene(self.game))
         else:
             log.warning("Salida a un destino desconocido: %s", target)
 
@@ -136,6 +152,8 @@ class LevelScene(Scene):
             self.skip_frames = s.MICRO_ERROR_SKIP_FRAMES
 
         self._combat(dt)
+        self._puzzles()
+        self._chase(dt)
         self._hazards()
         self._collect(dt)
         self._triggers()
@@ -151,7 +169,7 @@ class LevelScene(Scene):
                 lines = self.game.assets.dialog(talker.dialog_id)
                 self.game.scenes.push(DialogScene(self.game, lines))
             for exit_ in self.exits:
-                if exit_.rect.colliderect(player.rect) and not self.bosses:
+                if exit_.rect.colliderect(player.rect) and not self.bosses and self.word_done:
                     self._go(exit_.target)
                     return
         if player.dead:
@@ -184,14 +202,78 @@ class LevelScene(Scene):
                 player.hit_ids.add(id(enemy))
                 enemy.take_hit(s.SWORD_DAMAGE)
                 self.game.audio.play_sfx("sword.wav")
-                if not enemy.alive:
-                    self._on_enemy_killed(enemy)
             elif enemy.alive and enemy.rect.colliderect(player.rect):
                 self._hurt(enemy.damage, enemy.rect.centerx)
             attack = enemy.attack_rect()
             if attack and attack.colliderect(player.rect):
                 self._hurt(enemy.damage, enemy.rect.centerx)
-        self.enemies = [e for e in self.enemies if e.alive]
+        for enemy in self.enemies:
+            if not enemy.alive:
+                self._on_enemy_killed(enemy)
+        spawned = [new for enemy in self.enemies for new in enemy.spawned]
+        for enemy in self.enemies:
+            enemy.spawned.clear()
+        self.enemies = [e for e in self.enemies if e.alive] + spawned
+
+    def _sword_hits(self, target) -> bool:
+        """La espada toca `target` por primera vez en este tajo."""
+        sword = self.player.sword_rect()
+        if not sword or id(target) in self.player.hit_ids or not sword.colliderect(target.rect):
+            return False
+        self.player.hit_ids.add(id(target))
+        return True
+
+    def _puzzles(self) -> None:
+        """Reto de letras (golpearlas en orden) y antenas del jefe Dinosaurio."""
+        for key in self.letter_keys:
+            if key.lit or not self._sword_hits(key):
+                continue
+            if key.order == self.next_letter:
+                key.lit = True
+                self.next_letter += 1
+                self.game.audio.play_sfx("pickup.wav")
+                if self.next_letter == len(self.letter_keys):
+                    self._word_solved()
+            else:  # letra equivocada: la palabra empieza de nuevo
+                for k in self.letter_keys:
+                    k.lit = False
+                self.next_letter = 0
+                self.game.audio.play_sfx("error.wav")
+                self._shake(*s.SHAKE_HURT)
+        antenna = self._current_antenna()
+        if antenna and self._sword_hits(antenna):
+            antenna.hits += 1
+            self.game.audio.play_sfx("pickup.wav")
+            if antenna.active:
+                for boss in self.bosses:
+                    boss.lose_signal()
+
+    def _current_antenna(self):
+        """La antena que toca activar ahora (aparecen de una en una)."""
+        return next((a for a in self.antennas if not a.active), None)
+
+    def _word_solved(self) -> None:
+        self.word_done = True
+        self._show_banner("Archivo guardado")
+        flag = f"{self.level_id}_done"
+        if flag not in self.game.save["flags"]:
+            self.game.save["flags"].append(flag)
+        save.write(self.game.save)
+
+    def _chase(self, dt: float) -> None:
+        """El Cursor de texto sube borrando las plataformas que deja atrás."""
+        for chaser in self.chasers:
+            chaser.update(dt)
+            if chaser.y >= chaser.start_y:
+                continue
+            platforms = self.tilemap.layers.get("platforms")
+            first_row = -(-int(chaser.y) // s.TILE_SIZE)  # techo de la división
+            for row in range(first_row, self.tilemap.rows):
+                platforms[row] = [None] * self.tilemap.cols
+            player = self.player
+            if player.rect.bottom > chaser.y and not player.dead:
+                self._hurt(s.CHASER_DAMAGE, player.rect.centerx)
+                player.vel.y = s.JUMP_VELOCITY  # lo escupe hacia arriba
 
     def _block(self, wall: pygame.Rect | None) -> None:
         """Saca a Pix de una zona sólida de un enemigo (escudo) salvo que use Clip."""
@@ -281,7 +363,10 @@ class LevelScene(Scene):
                 self._fire(trigger.event)
 
     def _fire(self, event: str) -> None:
-        if event == "unlock_clip":
+        if event == "start_chase":
+            for chaser in self.chasers:
+                chaser.active = True
+        elif event == "unlock_clip":
             if "clip" not in self.game.save["glitches"]:
                 self.game.save["glitches"].append("clip")
             self.player.unlock("clip")
@@ -297,13 +382,17 @@ class LevelScene(Scene):
             self.skip_frames -= 1
             surface.blit(self.last_frame, (0, 0))
             return
-        surface.fill(s.LEVELS.get(self.level_id, {}).get("bg", s.COLOR_SKY))
+        self._draw_background(surface)
         sx, sy = self.shake.offset
         offset = (self.camera.offset[0] + sx, self.camera.offset[1] + sy)
         blink = int(self.time / s.GLITCH_WALL_BLINK) % 2 == 1
         self.tilemap.draw(surface, offset, BEHIND_PLAYER, invert=("glitch_walls",) if blink else ())
-        for entity in (*self.talkers, *self.checkpoints, *self.pickups, *self.enemies):
+        antenna = self._current_antenna()
+        shown_antennas = [a for a in self.antennas if a.active or a is antenna]
+        entities = (*self.talkers, *self.checkpoints, *self.pickups, *self.letter_keys)
+        for entity in (*entities, *shown_antennas, *self.enemies):
             entity.draw(surface, offset)
+        self._draw_chasers(surface, offset)
         if (talker := self._talker_near()) and not self.player.dead:
             # flecha "pulsa ↑" dibujada: la fuente por defecto no tiene el carácter
             x, y = talker.rect.centerx - offset[0], talker.rect.top - offset[1] - 3
@@ -333,6 +422,21 @@ class LevelScene(Scene):
             surface.fill(s.COLOR_OUTLINE, box)
             surface.blit(text, text.get_rect(center=box.center))
         self.last_frame = surface.copy()
+
+    def _draw_background(self, surface: pygame.Surface) -> None:
+        surface.fill(s.LEVELS.get(self.level_id, {}).get("bg", s.COLOR_SKY))
+
+    def _draw_chasers(self, surface: pygame.Surface, offset: tuple[int, int]) -> None:
+        for chaser in self.chasers:
+            if chaser.y >= chaser.start_y:
+                continue
+            y = round(chaser.y) - offset[1]
+            erased = pygame.Surface((surface.get_width(), max(0, surface.get_height() - y)))
+            erased.fill(s.COLOR_WINDOW_BORDER)
+            erased.set_alpha(ERASED_ALPHA)
+            surface.blit(erased, (0, y))
+            if int(self.time / CARET_BLINK) % 2 == 0:
+                surface.fill(s.COLOR_TEXT, (0, y - 1, surface.get_width(), 2))
 
     def _post_fx(self, surface: pygame.Surface) -> None:
         if self.game.reduce_effects:

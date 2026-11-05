@@ -87,7 +87,7 @@ class Input:
             self._pads.pop(event.instance_id, None)
 
     def _change(self, apply) -> None:
-        """Aplica un cambio de estado y registra qué acciones empezaron o dejaron de estar activas."""
+        """Aplica un cambio y registra qué acciones empezaron o dejaron de estar activas."""
         before = {a for a in ACTIONS if self.held(a)}
         apply()
         after = {a for a in ACTIONS if self.held(a)}

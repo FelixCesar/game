@@ -79,7 +79,7 @@ class TestGuardian(BossBase):
         if was_winding_up and not self.windup.active:
             self.slash.start()
         if self.vel.x and self.vel.y:
-            self._move_x(self.vel.x * dt, tilemap)  # en el aire durante el salto
+            self.move_x(self.vel.x * dt, tilemap)  # en el aire durante el salto
         self.fall(dt, tilemap)
         if self.vel.y == 0:
             self.vel.x = 0
@@ -94,17 +94,7 @@ class TestGuardian(BossBase):
         if dx:
             self.facing = 1 if dx > 0 else -1
         if abs(dx) > CLOSE_ENOUGH:
-            self._move_x(self.facing * s.GUARDIAN_SPEED * dt, tilemap)
-
-    def _move_x(self, dx: float, tilemap) -> None:
-        self.pos.x += dx
-        self.rect.x = round(self.pos.x)
-        for tile in tilemap.solids_in(self.rect):
-            if dx > 0:
-                self.rect.right = tile.left
-            elif dx < 0:
-                self.rect.left = tile.right
-            self.pos.x = self.rect.x
+            self.move_x(self.facing * s.GUARDIAN_SPEED * dt, tilemap)
 
     def draw(self, surface: pygame.Surface, offset: tuple[int, int]) -> None:
         blink = self.windup.active and int(self.windup.remaining / WINDUP_BLINK) % 2

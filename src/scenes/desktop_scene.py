@@ -127,17 +127,13 @@ class DesktopScene(Scene):
                 self._open(icon)
 
     def _open(self, icon: Icon) -> None:
-        if self._locked(icon):
-            dialog = "chrome_locked"
-        elif icon.target in s.LEVELS:
-            from src.scenes.level_scene import LevelScene  # evita import circular
+        if icon.target in s.LEVELS and not self._locked(icon):
+            from src.scenes.levels import open_level  # evita import circular
 
-            self.game.scenes.push(LevelScene(self.game, icon.target))
+            # replace: la pila queda [menú, escena actual]; el nivel vuelve con otro replace
+            self.game.scenes.replace(open_level(self.game, icon.target))
             return
-        elif icon.target:
-            dialog = "notepad_soon"  # shortcut: el nivel no existe aún; llega en la fase 7
-        else:
-            dialog = "icon_soon"
+        dialog = "chrome_locked" if self._locked(icon) else "icon_soon"
         self.game.scenes.push(DialogScene(self.game, self.game.assets.dialog(dialog)))
 
     # --- Dibujo ---

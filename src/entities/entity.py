@@ -6,12 +6,15 @@ import settings as s
 
 
 class Animator:
-    """Recorre una tira horizontal de frames cuadrados (alto = ancho de cada frame)."""
+    """Recorre una tira horizontal de frames cuadrados (alto = ancho de cada frame).
+
+    Una imagen más alta que ancha (p. ej. el dinosaurio 48x52) es un único frame.
+    """
 
     def __init__(self, strip: pygame.Surface, fps: float = s.ANIM_FPS, loop: bool = True) -> None:
-        size = strip.get_height()
-        count = max(1, strip.get_width() // size)
-        self.frames = [strip.subsurface((i * size, 0, size, size)) for i in range(count)]
+        w, h = strip.get_size()
+        size = min(w, h)
+        self.frames = [strip.subsurface((i * size, 0, size, h)) for i in range(max(1, w // size))]
         self.fps = fps
         self.loop = loop
         self.time = 0.0

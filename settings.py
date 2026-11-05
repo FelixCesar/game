@@ -73,6 +73,30 @@ PICKUP_BOB_AMPLITUDE, PICKUP_BOB_SPEED = 2, 4.0
 FRAGMENTS_PER_LEVEL = 3
 TORCH_AMPLITUDE, TORCH_FREQUENCY = 24, 0.5  # px, ciclos por segundo
 
+# --- Bloc de Notas ---
+LETTER_HP = 1
+LETTER_HOP_INTERVAL = 1.2
+LETTER_HOP = (60, -220)  # px/s horizontal hacia Pix, vertical
+CHASER_SPEED = 30  # el Cursor de texto sube borrando líneas
+CHASER_DAMAGE = 2
+
+# --- Sin Conexión ---
+CACTUS_LIFETIME = 2.5  # los que tira el dinosaurio desaparecen al rato
+PTERO_SPEED = 90
+PTERO_WAKE = 320  # px: empieza a volar cuando Pix está así de cerca
+PTERO_LIFETIME = 8.0
+ANTENNA_HITS = 3
+ANTENNA_SIZE = (12, 24)
+DINO_HP = 3  # una "vida" por antena
+DINO_IDLE = (1.2, 0.7)  # pausa entre ataques en fase 1 / fase 2
+DINO_WARN = 0.8  # parpadeo antes de la embestida
+DINO_CHARGE_SPEED = 220
+DINO_CHARGE_TIME = 1.5
+DINO_JUMP_VELOCITY = -320
+DINO_CACTUS_SPREAD = 48  # px entre los cactus que deja caer
+DINO_ROAR_TIME = 0.6
+CREDITS_SPEED = 24  # px/s
+
 # --- Jefes ---
 BOSS_BANNER_TIME = 2.5
 GUARDIAN_HP = 8
@@ -166,8 +190,11 @@ COLOR_OFFLINE_BG = (0xF7, 0xF7, 0xF7)
 COLOR_CASTLE_BG = (0x3F, 0x3F, 0x74)
 
 # Música y fondo por nivel (los niveles que no estén aquí usan el cielo y sin música)
+# "next" es el destino del atajo F2; "act" >= 2 da a Pix los píxeles sueltos.
 LEVELS = {
-    "level1": {"music": "level1.ogg", "bg": COLOR_SKY},
-    "level2": {"music": "level2.ogg", "bg": COLOR_CASTLE_BG},
+    "level1": {"music": "level1.ogg", "bg": COLOR_SKY, "next": "level2"},
+    "level2": {"music": "level2.ogg", "bg": COLOR_CASTLE_BG, "next": "crash"},
+    "notepad": {"music": "notepad.ogg", "bg": COLOR_WINDOW, "next": "desktop", "act": 2},
+    "offline": {"music": "offline.ogg", "bg": COLOR_OFFLINE_BG, "next": "credits", "act": 2},
 }
 COLOR_DINO = (0x53, 0x53, 0x53)

@@ -5,7 +5,7 @@ import pygame
 import settings as s
 from src.scenes.base_scene import Scene
 from src.scenes.desktop_scene import DesktopScene
-from src.scenes.level_scene import LevelScene
+from src.scenes.levels import open_level
 from src.scenes.options_scene import OptionsScene
 from src.ui.menus import Menu
 
@@ -40,7 +40,7 @@ class TitleScene(Scene):
                 return
             if level not in s.LEVELS:
                 level = s.LEVEL_ORDER[0]
-            self.game.scenes.push(LevelScene(self.game, level))
+            self.game.scenes.push(open_level(self.game, level))
         else:
             self.game.scenes.push(OptionsScene(self.game))
 

@@ -80,6 +80,7 @@ class Player(Entity):
         self.clipping = False  # lo activa Clip: ignora glitch_walls
         self.god_mode = False  # F3: sin daño (lo fija LevelScene)
         self.loose_pixels = False  # desde el Acto 2 Pix "ya no pertenece a su juego"
+        self.auto_run_speed: float | None = None  # Sin Conexión: corre solo a esta velocidad
         self.timers = (
             self.coyote,
             self.jump_buffer,
@@ -214,6 +215,10 @@ class Player(Entity):
             self.combo_window.start()
 
     def _run(self, dt: float, move: int) -> None:
+        if self.auto_run_speed:
+            self.facing = 1
+            self.vel.x = self.auto_run_speed
+            return
         if move:
             self.facing = move
         if self.on_ground:

@@ -15,7 +15,8 @@ class DeathScene(Scene):
         super().__init__(game)
         self.level = level
         font = game.assets.font(None, FONT_SIZE)
-        self.window = FakeWindow(font, "player.exe", ["ERROR: player.exe dejó de funcionar."], BUTTONS)
+        message = ["ERROR: player.exe dejó de funcionar."]
+        self.window = FakeWindow(font, "player.exe", message, BUTTONS)
 
     def on_enter(self) -> None:
         self.game.audio.play_sfx("error.wav")

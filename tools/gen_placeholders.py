@@ -84,11 +84,12 @@ def pix_strip(frames: int) -> pygame.Surface:
 
 
 def tileset() -> pygame.Surface:
-    """Tileset en una fila: pasto, tierra, piedra, glitch_wall (rayado), hazard (rojo), plataforma.
+    """Tileset en una fila: pasto, tierra, piedra, glitch_wall (rayado), hazard (rojo), plataforma,
+    línea de texto, texto tachado (glitch) y suelo del desierto de Sin Conexión.
 
-    El orden fija los gid de los mapas (1-6); ver tools/build_maps.py.
+    El orden fija los gid de los mapas (1-9); ver tools/build_maps.py.
     """
-    sheet = pygame.Surface((T * 6, T), pygame.SRCALPHA)
+    sheet = pygame.Surface((T * 9, T), pygame.SRCALPHA)
     for i, color in enumerate((s.COLOR_GRASS, s.COLOR_DIRT, s.COLOR_STONE)):
         sheet.fill(color, (i * T, 0, T, T))
     glitch = pygame.Rect(3 * T, 0, T, T)
@@ -104,6 +105,16 @@ def tileset() -> pygame.Surface:
     sheet.fill(s.COLOR_DIRT, (5 * T, 0, T, 5))
     sheet.fill(s.COLOR_PIX_PLUME, (5 * T, 0, T, 1))
     pygame.draw.rect(sheet, s.COLOR_OUTLINE, (5 * T, 0, T, 5), 1)
+    # texto del Bloc de Notas: "palabras" negras sobre blanco; la versión tachada es el glitch
+    for i in (6, 7):
+        sheet.fill(s.COLOR_WINDOW, (i * T, 0, T, T))
+        for x, w in ((1, 5), (8, 3), (12, 3)):
+            sheet.fill(s.COLOR_TEXT, (i * T + x, 5, w, 6))
+    sheet.fill(s.COLOR_GLITCH_MAGENTA, (7 * T, 7, T, 2))
+    # suelo del desierto: línea gris con piedritas
+    sheet.fill(s.COLOR_DINO, (8 * T, 0, T, 2))
+    sheet.fill(s.COLOR_DINO, (8 * T + 4, 5, 2, 1))
+    sheet.fill(s.COLOR_DINO, (8 * T + 11, 8, 3, 1))
     return sheet
 
 
@@ -121,7 +132,8 @@ def guardian() -> pygame.Surface:
 def dino() -> pygame.Surface:
     """Silueta de bloques 48x52."""
     surf = pygame.Surface((48, 52), pygame.SRCALPHA)
-    for rect in [(24, 0, 24, 16), (12, 16, 24, 20), (0, 20, 12, 8), (14, 36, 6, 16), (28, 36, 6, 16)]:
+    blocks = [(24, 0, 24, 16), (12, 16, 24, 20), (0, 20, 12, 8), (14, 36, 6, 16), (28, 36, 6, 16)]
+    for rect in blocks:
         surf.fill(s.COLOR_DINO, rect)
     surf.fill(s.COLOR_OFFLINE_BG, (30, 4, 3, 3))  # ojo
     return surf

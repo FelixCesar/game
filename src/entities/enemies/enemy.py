@@ -21,6 +21,7 @@ class Enemy(Entity):
         self.hp = self.HP
         self.damage = s.ENEMY_DAMAGE
         self.flash = Timer(s.ENEMY_FLASH_TIME)
+        self.spawned: list[Enemy] = []  # enemigos nuevos que la escena recoge (cactus, etc.)
         self.patrol_min = float(props.get("patrol_min", x - s.DEFAULT_PATROL))
         self.patrol_max = float(props.get("patrol_max", x + s.DEFAULT_PATROL))
         if assets and self.SPRITE:
@@ -56,7 +57,7 @@ class Enemy(Entity):
             super().draw(surface, offset)
 
     def walk(self, dt: float, speed: float, tilemap: Tilemap) -> None:
-        """Camina en `facing` con gravedad; se da la vuelta en paredes, bordes y límites de patrulla."""
+        """Camina en `facing` con gravedad; gira en paredes, bordes y límites de patrulla."""
         self.pos.x += self.facing * speed * dt
         self.rect.x = round(self.pos.x)
         ahead = pygame.Rect(
@@ -71,6 +72,20 @@ class Enemy(Entity):
             self.rect.x = round(self.pos.x)
             self.facing = -self.facing
         self.fall(dt, tilemap)
+
+    def move_x(self, dx: float, tilemap: Tilemap) -> bool:
+        """Mueve en X sin atravesar sólidos. Devuelve True si chocó."""
+        self.pos.x += dx
+        self.rect.x = round(self.pos.x)
+        hit = False
+        for tile in tilemap.solids_in(self.rect):
+            if dx > 0:
+                self.rect.right = tile.left
+            elif dx < 0:
+                self.rect.left = tile.right
+            self.pos.x = self.rect.x
+            hit = True
+        return hit
 
     def fall(self, dt: float, tilemap: Tilemap) -> None:
         """Gravedad y aterrizaje sobre sólidos y plataformas."""

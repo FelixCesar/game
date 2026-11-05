@@ -89,13 +89,13 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con su **criterio de
 
 ## Fase 7 — Bloc de Notas, Sin Conexión y cierre de la demo
 
-- [ ] Nivel Bloc de Notas: estilo de texto, scroll vertical, Letras sueltas, persecución del Cursor de texto, reto final "GUARDAR".
-- [ ] Al completarlo, se desbloquea Chrome en el escritorio (guardado en `save.json`).
-- [ ] `scenes/offline_scene.py`: auto-scroll de 60 s, cactus, pterodáctilos, ruptura con Clip.
-- [ ] Jefe Dinosaurio de Chrome: fases, 3 antenas, barra de señal, derrota con desintegración.
-- [ ] `scenes/credits_scene.py`: "Conexión restablecida. Continuará…" + créditos que suben.
-- [ ] Revisión final: probar la demo completa de principio a fin 2 veces, corregir errores, revisar FPS estables.
-- [ ] Actualizar `README.md` con controles y cómo ejecutar.
+- [x] Nivel Bloc de Notas: estilo de texto, scroll vertical, Letras sueltas, persecución del Cursor de texto, reto final "GUARDAR".
+- [x] Al completarlo, se desbloquea Chrome en el escritorio (guardado en `save.json`).
+- [x] `scenes/offline_scene.py`: auto-scroll de 60 s, cactus, pterodáctilos, ruptura con Clip.
+- [x] Jefe Dinosaurio de Chrome: fases, 3 antenas, barra de señal, derrota con desintegración.
+- [x] `scenes/credits_scene.py`: "Conexión restablecida. Continuará…" + créditos que suben.
+- [x] Revisión final: probar la demo completa de principio a fin 2 veces, corregir errores, revisar FPS estables.
+- [x] Actualizar `README.md` con controles y cómo ejecutar.
 
 **Aceptación:** se cumple la "Definición de terminado" de `AGENTS.md`.
 

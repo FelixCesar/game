@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="60" height="17" tilewidth="16" tileheight="16" infinite="0" nextlayerid="8" nextobjectid="11">
- <tileset firstgid="1" name="placeholder" tilewidth="16" tileheight="16" tilecount="6" columns="6">
-  <image source="../tiles/placeholder.png" width="96" height="16"/>
+ <tileset firstgid="1" name="placeholder" tilewidth="16" tileheight="16" tilecount="9" columns="9">
+  <image source="../tiles/placeholder.png" width="144" height="16"/>
  </tileset>
  <layer id="1" name="background" width="60" height="17">
   <data encoding="csv">

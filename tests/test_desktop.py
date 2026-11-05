@@ -15,6 +15,7 @@ from src.scenes import crash_scene
 from src.scenes.crash_scene import CrashScene
 from src.scenes.desktop_scene import DesktopScene
 from src.scenes.dialog_scene import DialogScene
+from src.scenes.level_scene import LevelScene
 from src.scenes.title_scene import TitleScene
 from test_player_physics import FakeInput, step
 
@@ -115,10 +116,6 @@ def stand_on(game: Game, scene: DesktopScene, key: str) -> None:
 
 def test_desktop_notepad_open_and_chrome_locked() -> None:
     game, scene = desktop()
-    stand_on(game, scene, "notepad")
-    press(game, pygame.K_UP)
-    assert isinstance(game.scenes.top, DialogScene)  # accesible (el nivel llega en la fase 7)
-    game.scenes.pop()
     stand_on(game, scene, "chrome")
     press(game, pygame.K_UP)
     assert game.scenes.top.lines == game.assets.dialog("chrome_locked")
@@ -126,6 +123,11 @@ def test_desktop_notepad_open_and_chrome_locked() -> None:
     assert scene._guide_target().key == "notepad"
     game.save["flags"].append("notepad_done")
     assert not scene._locked(next(i for i in scene.icons if i.key == "chrome"))
+    stand_on(game, scene, "notepad")
+    press(game, pygame.K_UP)
+    top = game.scenes.top
+    assert isinstance(top, LevelScene) and top.level_id == "notepad"
+    assert len(game.scenes._stack) == 2  # [menú, nivel]: el escritorio se reemplazó
     pygame.quit()
 
 

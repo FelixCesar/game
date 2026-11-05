@@ -24,5 +24,7 @@
   ],
   "icon_soon": ["Próximamente en una actualización."],
   "chrome_locked": ["Google Chrome no responde.", "Cursor: Primero termina el Bloc de Notas."],
-  "notepad_soon": ["El Bloc de Notas todavía se está escribiendo... (fase 7)"]
+  "notepad_door": ["La puerta está bloqueada. Contraseña:", "G U A R D A R  (golpea las letras en orden)"],
+  "dino_intro": ["LLEVO AÑOS CORRIENDO SOLO.", "NADIE ENTRA A MI JUEGO.", "¿QUIÉN ESTÁ EN MI JUEGO?"],
+  "antennas_hint": ["Cursor: ¡Reconecta el wifi!", "Cursor: Golpea cada antena 3 veces mientras esquivas."]
 }
