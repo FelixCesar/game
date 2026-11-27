@@ -1,45 +1,46 @@
 """Acto 1: mapas de los niveles 1 y 2, diálogos, salidas, Guardián de Prueba y tramos jugables."""
+from general.core.resources import map_path
 
 import pygame
 from pygame.event import Event
 
 import settings as s
-from src.core.game import Game
-from src.entities.bosses.test_guardian import TestGuardian
-from src.entities.player import Player
-from src.scenes.crash_scene import CrashScene
-from src.scenes.dialog_scene import DialogScene
-from src.scenes.level_scene import LevelScene
-from src.scenes.title_scene import TitleScene
-from src.world.level_loader import build_entities
-from src.world.tilemap import Tilemap
+from general.core.game import Game
+from niveles._02_castillo.jefes.test_guardian import TestGuardian
+from general.entities.player import Player
+from niveles._05_escritorio.cinematicas.crash_scene import CrashScene
+from general.scenes.dialog_scene import DialogScene
+from general.scenes.level_scene import LevelScene
+from general.scenes.title_scene import TitleScene
+from general.world.level_loader import build_entities
+from general.world.tilemap import Tilemap
 from test_player_physics import FLAT, FLOOR_TOP, FakeInput, T, make_map, step
 
 
 def load(level_id: str) -> Tilemap:
     pygame.display.set_mode((1, 1))
-    return Tilemap.from_tmx(s.MAPS_DIR / f"{level_id}.tmx")
+    return Tilemap.from_tmx(map_path(f'{level_id}.tmx'))
 
 
 def test_act1_maps_have_what_the_design_asks() -> None:
-    for level_id in s.LEVEL_ORDER:
+    for level_id in s.ORDEN_NIVELES:
         entities = build_entities(load(level_id), level_id, set())
         fragments = [p for p in entities.pickups if p.kind == "fragment"]
-        assert len(fragments) == s.FRAGMENTS_PER_LEVEL, level_id
+        assert len(fragments) == s.FRAGMENTOS_POR_NIVEL, level_id
         assert entities.exits and entities.checkpoints
     level1 = build_entities(load("level1"), "level1", set())
     assert level1.exits[0].target == "level2" and len(level1.talkers) >= 3
     level2 = build_entities(load("level2"), "level2", set())
     assert [t.event for t in level2.triggers] == ["unlock_clip"]
     assert len(level2.bosses) == 1 and level2.camera_locks
-    assert level2.exits[0].target == "crash"
+    assert level2.exits[0].target == "missing"
 
 
 # --- Tramos jugables (solo física de Pix sobre el mapa real) ---
 
 
 def place(tilemap: Tilemap, col: float, ground_row: int, clip: bool = False):
-    player = Player((col * T, ground_row * T - s.PLAYER_HITBOX[1]))
+    player = Player((col * T, ground_row * T - s.CAJA_COLISION_JUGADOR[1]))
     if clip:
         player.unlock("clip")
     inp = FakeInput()
@@ -135,7 +136,7 @@ def test_guardian_slashes_after_warning() -> None:
 
 def test_guardian_phase2_shield_blocks_unless_inside() -> None:
     guardian, player, tilemap = guardian_on_flat()
-    guardian.hp = s.GUARDIAN_PHASE2_HP
+    guardian.hp = s.GUARDIAN_FASE2_VIDA
     assert guardian.phase == 2
     for _ in range(90):
         guardian.update(1 / 60, player, tilemap)
@@ -184,6 +185,10 @@ def test_level1_exit_goes_to_level2() -> None:
     level.player.pos.update(level.player.rect.topleft)
     game.tick()
     top = game.scenes.top
+    from niveles._02_castillo.cinematicas.castle_entry_scene import CastleEntryScene
+    assert isinstance(top, CastleEntryScene)
+    press(game, pygame.K_ESCAPE)
+    top = game.scenes.top
     assert isinstance(top, LevelScene) and top.level_id == "level2"
     assert game.save["level"] == "level2"
     pygame.quit()
@@ -195,7 +200,10 @@ def test_level2_exit_locked_until_boss_dies() -> None:
     level.player.rect.center = exit_.rect.center
     level.player.pos.update(level.player.rect.topleft)
     game.tick()
-    while isinstance(game.scenes.top, DialogScene):  # intro del jefe al entrar en la arena
+    from niveles._02_castillo.cinematicas.guardian_intro_scene import GuardianIntroScene
+    if isinstance(game.scenes.top, GuardianIntroScene):
+        press(game, pygame.K_ESCAPE)
+    while isinstance(game.scenes.top, DialogScene):
         press(game, pygame.K_RETURN)
     assert game.scenes.top is level
     boss = level.bosses[0]
@@ -203,8 +211,17 @@ def test_level2_exit_locked_until_boss_dies() -> None:
     boss.take_hit(1)
     level._on_enemy_killed(boss)
     level.enemies.remove(boss)
+    from niveles._02_castillo.cinematicas.guardian_defeat_scene import GuardianDefeatScene
+    assert isinstance(game.scenes.top, GuardianDefeatScene)
+    game.scenes.update(GuardianDefeatScene.DURATION)
     level.player.rect.center = exit_.rect.center
     level.player.pos.update(level.player.rect.topleft)
     game.tick()
-    assert isinstance(game.scenes.top, CrashScene)
+    from general.scenes.campaign_scene import CampaignScene
+    while isinstance(game.scenes.top, DialogScene):
+        game.scenes.pop()
+    from general.scenes.backstage_cinematic_scene import BackstageCinematicScene
+    if isinstance(game.scenes.top,BackstageCinematicScene):
+        game.scenes.update(game.scenes.top.duration)
+    assert isinstance(game.scenes.top, CampaignScene) and game.scenes.top.level_id == 'missing'
     pygame.quit()

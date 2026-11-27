@@ -1,4 +1,4 @@
-"""Comprueba que los placeholders tienen los tamaños de ARTE_Y_AUDIO.md."""
+"""Comprueba los tamaños de los sprites que carga el juego."""
 
 from gen_placeholders import PIX_ANIMATIONS, build
 

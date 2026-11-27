@@ -3,11 +3,11 @@
 import pygame
 
 import settings as s
-from src.core.game import Game
-from src.glitches.clip import Clip
-from src.scenes.level_scene import LevelScene
-from src.scenes.options_scene import OptionsScene
-from src.scenes.title_scene import TitleScene
+from general.core.game import Game
+from general.glitches.clip import Clip
+from general.scenes.level_scene import LevelScene
+from general.scenes.options_scene import OptionsScene
+from general.scenes.title_scene import TitleScene
 from test_player_physics import FLOOR_TOP, T, make_map, standing_player, step
 
 GLITCH_WALL = ["." * 20] * 7 + ["..........G........."] * 2 + ["#" * 20]
@@ -49,7 +49,7 @@ def test_clip_ending_inside_wall_always_pushes_out() -> None:
             player.pos.update(x, y)
             clip = Clip()
             clip.try_activate(player, tilemap)
-            clip.update(s.CLIP_DURATION + 0.01, player, tilemap)
+            clip.update(s.CLIP_DURACION + 0.01, player, tilemap)
             assert not player.clipping
             assert not tilemap.solids_in(player.rect), (x, y)
 

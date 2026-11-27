@@ -3,12 +3,12 @@
 import pygame
 from pygame.event import Event
 
-from src.core.game import Game
-from src.core.input import Input
-from src.core.scene_manager import SceneManager
-from src.core.timer import Timer
-from src.scenes.base_scene import Scene
-from src.scenes.title_scene import TitleScene
+from general.core.game import Game
+from general.core.input import Input
+from general.core.scene_manager import SceneManager
+from general.core.timer import Timer
+from general.scenes.base_scene import Scene
+from general.scenes.title_scene import TitleScene
 
 
 def key(kind: int, k: int) -> Event:
@@ -68,7 +68,7 @@ def test_scene_stack_draws_from_last_opaque() -> None:
 def test_title_menu_exit_closes_game() -> None:
     game = Game()
     game.scenes.push(TitleScene(game))
-    for k in (pygame.K_DOWN, pygame.K_DOWN, pygame.K_RETURN):
+    for k in (pygame.K_DOWN, pygame.K_DOWN, pygame.K_DOWN, pygame.K_RETURN):
         pygame.event.post(key(pygame.KEYDOWN, k))
         game.tick()
         pygame.event.post(key(pygame.KEYUP, k))

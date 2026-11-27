@@ -1,14 +1,15 @@
 """Física de Pix: altura de salto, coyote time, buffer, paredes y plataformas de un sentido."""
+from general.core.resources import map_path
 
 import pygame
 
 import settings as s
-from src.entities.player import Player
-from src.world.level_loader import find_spawn
-from src.world.tilemap import Tilemap
+from general.entities.player import Player
+from general.world.level_loader import find_spawn
+from general.world.tilemap import Tilemap
 
 DT = 1 / 60
-T = s.TILE_SIZE
+T = s.TAMANO_BALDOSA
 LEGEND = {"#": "solid", "-": "platforms", "^": "hazards", "G": "glitch_walls"}
 
 
@@ -58,7 +59,7 @@ FLOOR_TOP = 9 * T
 
 
 def standing_player(tilemap: Tilemap, x: float = 3 * T) -> tuple[Player, FakeInput]:
-    player = Player((x, FLOOR_TOP - s.PLAYER_HITBOX[1]))
+    player = Player((x, FLOOR_TOP - s.CAJA_COLISION_JUGADOR[1]))
     inp = FakeInput()
     step(player, inp, tilemap, 5)
     assert player.on_ground
@@ -118,7 +119,7 @@ def test_no_jump_after_coyote_time() -> None:
 
 def falling_player(height_px: int) -> tuple[Player, FakeInput, Tilemap]:
     tilemap = make_map(FLAT)
-    player = Player((3 * T, FLOOR_TOP - s.PLAYER_HITBOX[1] - height_px))
+    player = Player((3 * T, FLOOR_TOP - s.CAJA_COLISION_JUGADOR[1] - height_px))
     return player, FakeInput(), tilemap
 
 
@@ -169,7 +170,7 @@ def test_one_way_platform_from_below_and_drop_through() -> None:
 
 def test_test_map_loads_with_spawn() -> None:
     pygame.display.set_mode((1, 1))
-    tilemap = Tilemap.from_tmx(s.MAPS_DIR / "test.tmx")
+    tilemap = Tilemap.from_tmx(map_path('test.tmx'))
     assert find_spawn(tilemap) == (48.0, 200.0)
     assert tilemap.solids_in(pygame.Rect(0, 0, tilemap.width, tilemap.height))
     assert tilemap.tiles_in("hazards", pygame.Rect(0, 0, tilemap.width, tilemap.height))

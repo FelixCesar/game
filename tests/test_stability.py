@@ -5,8 +5,8 @@ import random
 import pygame
 
 import settings as s
-from src.fx import glitch_fx
-from src.glitches.stability import Stability
+from general.fx import glitch_fx
+from general.glitches.stability import Stability
 from test_player_physics import FLAT, make_map, standing_player, step
 
 
@@ -14,11 +14,11 @@ def test_spend_waits_then_regenerates_to_max() -> None:
     bar = Stability()
     assert not bar.spend(30)
     assert bar.value == 70
-    bar.update(s.STABILITY_REGEN_DELAY - 0.01)
+    bar.update(s.ESTABILIDAD_REGENERACION_ESPERA - 0.01)
     assert bar.value == 70  # aún no empieza a regenerar
     for _ in range(600):
         bar.update(1 / 60)
-    assert bar.value == s.STABILITY_MAX
+    assert bar.value == s.ESTABILIDAD_MAXIMO
 
 
 def test_reaching_zero_reports_stun() -> None:
@@ -49,10 +49,10 @@ def test_player_stunned_and_loses_heart_at_zero() -> None:
     hp = player.hp
     for _ in range(4):  # 4 × 30 > 100
         inp.press("glitch")
-        step(player, inp, tilemap, int(s.CLIP_COOLDOWN * 60) + 1)
+        step(player, inp, tilemap, int(s.CLIP_RECARGA * 60) + 1)
         if player.stun.active or player.hp < hp:
             break
-    assert player.hp == hp - s.STABILITY_STUN_DAMAGE
+    assert player.hp == hp - s.ESTABILIDAD_ATURDIMIENTO_DANO
 
 
 def test_fx_keep_size_and_change_pixels() -> None:

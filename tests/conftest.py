@@ -13,7 +13,7 @@ import pytest  # noqa: E402
 @pytest.fixture(autouse=True)
 def fresh_save():
     """Cada prueba empieza sin partida guardada (todas comparten la carpeta temporal)."""
-    from src.core import save
+    from general.core import save
 
     save.save_path().unlink(missing_ok=True)
     yield

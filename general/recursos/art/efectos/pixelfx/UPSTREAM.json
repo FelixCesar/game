@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/patch-gg/pixelfx",
+  "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+  "effect": "transitions/glitch-wipe",
+  "fps": 30,
+  "options": {
+    "color": "#080E1B",
+    "palette": [
+      "#080E1B",
+      "#17182B",
+      "#2C3150",
+      "#49365F",
+      "#8B65B5",
+      "#63ECED",
+      "#FFF1CC",
+      "#FFFFFF"
+    ],
+    "split": "#F52BD3",
+    "light": 0.35,
+    "seed": 7
+  },
+  "sha256": {
+    "glitch-wipe.png": "193f2a457ea555beeaa95c555dba0d65df7b44d93ad3bb3c5cf62b65275c18a4",
+    "glitch-wipe.json": "b1b92a301fedb14eda8ce2acadf72e988a770180b703ebef162ec6b8306ac9ac"
+  }
+}

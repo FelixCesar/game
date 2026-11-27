@@ -1,0 +1,5 @@
+-r requirements.txt
+# Para compilar y comprobar el juego; no se necesita al ejecutar el EXE.
+pytest>=8.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10

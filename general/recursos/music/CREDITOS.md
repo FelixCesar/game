@@ -1,0 +1,29 @@
+# Música original de NULL
+
+Jefes de edición: `word_boss.wav` (Autocorrector, 120 BPM, 16 s) y `excel_boss.wav` (#REF, 104 BPM, ~18,462 s), composiciones originales de 32 pulsos. Word usa síncopas y arpegios; Excel, pulsos regulares, bajo más grave y otro timbre. Generador reproducible `tools/generate_editor_boss_music.py`, sin muestras externas; semillas 211196 y 211197. PCM estéreo 22050 Hz/16 bits, pico 0,36 y colas circulares. Métricas en `tasks/evidence/editor_boss_music_metrics.json`. Escucha de mezcla en hardware real pendiente.
+
+Bloc / Supresor: `notepad_boss.wav`, tema original de 32 pulsos a 108 BPM (~17,778 s). Bajo menor, arpegios, melodía y pulsos sintetizados que evocan escritura; sin muestras externas. Generador reproducible `tools/generate_supressor_music.py`, semilla 201196. PCM estéreo 22050 Hz/16 bits, pico 0,34, colas y eco circulares. Métricas en `tasks/evidence/supressor_music_metrics.json`. Escucha de mezcla en hardware real pendiente.
+
+Chrome / Dinosaurio: `offline_boss.wav`, composición original de 32 pulsos a 144 BPM (~13,333 s). Retoma la progresión menor del corredor con bajo, arpegios, motivo melódico y batería sintetizada más intensos. Generador reproducible `tools/generate_offline_boss_music.py`, sin muestras externas; semilla 191196. PCM estéreo 22050 Hz/16 bits, pico 0,38, colas de notas y eco circulares. Métricas en `tasks/evidence/offline_boss_music_metrics.json`. Escucha y mezcla en hardware real pendientes.
+
+Escritorio: `desktop.wav`, composición original de 32 pulsos a 80 BPM (24 s), campanas aditivas, acordes extendidos y bajo suave sin percusión. Generador reproducible `tools/generate_desktop_music.py`, sin muestras ni melodías externas. PCM estéreo 22050 Hz/16 bits, pico 0,28. Notas y ecos circulares para conservar las colas del bucle. Métricas en `tasks/evidence/desktop_music_metrics.json`. Pendiente escucha de mezcla en hardware real.
+
+Acto 1: `level1.wav` (Pradera, armonía mayor) y `level2.wav` (Castillo, armonía menor), composiciones originales de 32 pulsos a 96 BPM (20 s). Motivo compartido, melodía aditiva, arpegios en estéreo, bajo y percusión sintetizada; semillas 181196 y 181197. Generación reproducible en `tools/generate_act1_music.py`, sin muestras externas. PCM estéreo 22050 Hz/16 bits, pico 0,36; notas y retardos envueltos al inicio para conservar las colas del bucle. Métricas en `tasks/evidence/act1_music_metrics.json`. Escucha de la mezcla en hardware real pendiente.
+
+Spotify: `spotify_explore.wav` y `spotify_boss.wav`, 96 BPM, 32 pulsos (20 s), y `spotify_restored.wav`, cierre mayor de 9 s. Composiciones originales sintetizadas con `tools/generate_spotify_music.py`, sin muestras ni canciones externas; semilla de percusión 181196. Campanas, acordes de órgano, bajo y arpegios; el combate incorpora mayor densidad y percusión. PCM estéreo de 22050 Hz y 16 bits, picos 0,32 / 0,40 / 0,30. Los pulsos de las dos partituras acaban en cero; el juego selecciona el fragmento según su reloj para reanudar tras pausa. Métricas en `tasks/evidence/spotify_music_metrics.json`. Escucha y mezcla reales pendientes.
+
+Papelera: `recycle.wav` (84 BPM, 32 pulsos, 22,857 s), `recycle_boss.wav` (112 BPM, 32 pulsos, 17,143 s) y `recycle_restored.wav` (80 BPM, 12 pulsos, 9 s). Composición y síntesis originales en `tools/generate_recycle_audio.py`, sin muestras ni melodías externas; semilla de percusión 17011. Motivo compartido, campanas aditivas, colchón armónico, bajo y percusión sintetizada; resolución mayor al restaurar. PCM estéreo, 22050 Hz, 16 bits. Picos respectivos 0,34 / 0,42 / 0,30; bucles con colas circulares y unión comprobada. El cierre se reproduce una sola vez mediante el canal musical y respeta el volumen de música. Métricas en `tasks/evidence/recycle_music_metrics.json`. La calidad de mezcla requiere escucha humana.
+
+`guardian.wav`: tema original del Guardián, generado mediante `tools/generate_guardian_music.py` sin muestras externas. 120 BPM, 32 pulsos (16 s), progresión menor, bajo pulsado, arpegios alternados en estéreo, motivo melódico y percusión sintetizada. PCM estéreo de 22050 Hz y 16 bits, pico 0,38. Colas de notas y retardo envueltas al inicio para el bucle. Comienza con el nombre del jefe y continúa durante su combate sin reiniciarse al terminar la cinemática. Las pistas de otros jefes siguen pendientes.
+
+`title.wav`: tema de entrada original sintetizado mediante `tools/generate_startup_audio.py`, sin grabaciones, muestras externas ni melodías licenciadas. 84 BPM, 32 pulsos (aproximadamente 22,86 s), armonía menor, motivo de notas pulsadas, fondo sostenido, bajo y pequeños acentos de señal rota. PCM estéreo de 22050 Hz y 16 bits; pico normalizado a 0,42 antes del volumen de música del juego.
+
+Las notas y los retardos que cruzan el final se suman al inicio para conservar sus colas en bucle. Se reproduce durante el arranque, menú y selección sin reiniciarse entre ellos. Se detiene al entrar al prólogo o al continuar una partida, sin sustituir pistas futuras de los niveles. No incluye voces ni se presenta como una banda sonora completa del juego.
+
+Bloc: `notepad.wav`, bucle electrónico original de 16 s a 120 BPM, arpegios discretos y bajo suave. Síntesis sin muestras externas mediante `tools/generate_notepad_audio.py`, PCM estéreo 22050 Hz/16 bits. Usa el volumen musical existente.
+
+Chrome: `offline.wav`, bucle original de 32 pulsos a 132 BPM (~14,545 s), bajo pulsado y arpegios electrónicos. Síntesis sin muestras externas mediante `tools/generate_offline_audio.py`; PCM estéreo 22050 Hz/16 bits, pico 0,24 y cola circular. Respeta el volumen musical existente.
+
+Word reutiliza `notepad.wav` como tema documental en esta versión; no se generó una composición adicional.
+
+Excel reutiliza `notepad.wav` como tema documental en esta versión. No se generó una pista adicional.

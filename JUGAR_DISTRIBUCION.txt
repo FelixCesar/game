@@ -1,0 +1,38 @@
+NULL — paquete de presentación para Windows
+
+Extrae toda la carpeta NULL. Para probar sin sustituir tu partida habitual,
+abre PROBAR_DEMO.bat y elige Nueva partida o Continuar en ese perfil.
+Conserva _internal junto a NULL.exe. No requiere instalar Python.
+NULL.exe abre tu partida habitual.
+
+Mover: A/D o flechas. Saltar: Espacio/Z. Espada: X/J.
+Dash: Shift/K. Clip: C/L. Interactuar: W/flecha arriba.
+Confirmar: Enter/Espacio/Z. Pausa: Esc/P.
+Mando XInput: stick/cruceta, A saltar/confirmar, X espada, B dash,
+Y Clip, Start pausa. Arriba permite interactuar.
+
+La partida está en %APPDATA%\NULL\save.json y es compartida con la versión
+del proyecto. Nueva partida pide confirmación si ya existe progreso.
+El arranque muestra una presentación de al menos diez segundos activos.
+Opciones permite ajustar música/efectos y reducir movimiento/parpadeos.
+
+Recorrido disponible: Pradera, Castillo, Mazmorra Missing, Bastidores de Crown Quest,
+escritorio, Bloc, Chrome, Word, Excel, Papelera, Spotify, Explorador,
+WhatsApp, YouTube y el umbral final de Cursor. Firefox no tiene nivel propio.
+El final incluye la transformación de Cursor en virus y el regreso humano de Pix.
+
+PROBAR_DEMO.bat abre un perfil de prueba separado y conserva tu partida habitual.
+PROBAR_ACTO1.bat inicia una revisión separada desde la Mazmorra: elige Continuar.
+PROBAR_EXPLORADOR.bat, PROBAR_WHATSAPP.bat y PROBAR_YOUTUBE.bat revisan esas apps.
+PROBAR_UMBRAL.bat permite revisar la traición, el virus y el duelo final.
+PROBAR_FINAL.bat permite revisar directamente el regreso a casa.
+Cada perfil conserva su progreso. Los accesos empiezan en el tramo indicado
+en su primera ejecución; después continúan lo que hayas guardado en ese perfil.
+
+Sin atajos de depuración. Revisión con otro Windows y mando físico pendiente.
+Créditos de recursos en _internal\general\recursos y licencias en _internal\licenses
+y los directorios de metadatos de las bibliotecas.
+
+En YouTube, T / View pausa el vídeo durante una reserva de tres segundos.
+W captura fotogramas y cambia de pestaña en los anclajes. El jefe se controla
+con Q/E para elegir la señal y W para silenciarla antes de golpear.

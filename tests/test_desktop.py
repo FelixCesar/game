@@ -9,17 +9,17 @@ from PIL import Image, ImageGrab
 from pygame.event import Event
 
 import settings as s
-from src.core.game import Game
-from src.meta import fourth_wall
-from src.scenes import crash_scene
-from src.scenes.crash_scene import CrashScene
-from src.scenes.desktop_scene import DesktopScene
-from src.scenes.dialog_scene import DialogScene
-from src.scenes.level_scene import LevelScene
-from src.scenes.title_scene import TitleScene
+from general.core.game import Game
+from general.meta import fourth_wall
+from niveles._05_escritorio.cinematicas import crash_scene
+from niveles._05_escritorio.cinematicas.crash_scene import CrashScene
+from niveles._05_escritorio.escena import DesktopScene
+from general.scenes.dialog_scene import DialogScene
+from general.scenes.level_scene import LevelScene
+from general.scenes.title_scene import TitleScene
 from test_player_physics import FakeInput, step
 
-SIZE = (s.INTERNAL_WIDTH, s.INTERNAL_HEIGHT)
+SIZE = (s.ANCHO_INTERNO, s.ALTO_INTERNO)
 
 
 class FakeGame:
@@ -82,7 +82,7 @@ def test_crash_sequence_lands_on_desktop(monkeypatch, fourth_wall_on: bool) -> N
     game.save["options"]["fourth_wall"] = fourth_wall_on
     game.scenes.push(TitleScene(game))
     frozen = pygame.Surface(SIZE)
-    frozen.fill(s.COLOR_SKY)
+    frozen.fill(s.COLOR_CIELO)
     crash = CrashScene(game, frozen)
     game.scenes.push(crash)
     assert crash.hello == ("¿Hola, Ana?" if fourth_wall_on else "¿Hola?")
@@ -91,7 +91,7 @@ def test_crash_sequence_lands_on_desktop(monkeypatch, fourth_wall_on: bool) -> N
     press(game, pygame.K_RETURN)
     assert crash.step in ("shatter", "fall")
     tick_until(game, lambda: crash.step == "hello")
-    assert crash.pix_pos.y + s.TILE_SIZE == 16 * s.TILE_SIZE  # sobre la barra de tareas
+    assert crash.pix_pos.y + s.TAMANO_BALDOSA == 16 * s.TAMANO_BALDOSA  # sobre la barra de tareas
     press(game, pygame.K_RETURN)
     assert isinstance(game.scenes.top, (DesktopScene, DialogScene))
     assert game.save["level"] == "desktop"
@@ -125,6 +125,10 @@ def test_desktop_notepad_open_and_chrome_locked() -> None:
     assert not scene._locked(next(i for i in scene.icons if i.key == "chrome"))
     stand_on(game, scene, "notepad")
     press(game, pygame.K_UP)
+    from niveles._06_bloc.cinematicas.notepad_cinematic_scene import NotepadCinematicScene
+    assert isinstance(game.scenes.top, NotepadCinematicScene)
+    game.input.update([])
+    game.scenes.update(NotepadCinematicScene.ENTRY_DURATION)
     top = game.scenes.top
     assert isinstance(top, LevelScene) and top.level_id == "notepad"
     assert len(game.scenes._stack) == 2  # [menú, nivel]: el escritorio se reemplazó
@@ -149,10 +153,13 @@ def test_notepad_icon_reachable_from_taskbar() -> None:
 
 
 def test_title_continues_on_desktop() -> None:
+    from test_loading import finish_loading
+
     game = Game()
     game.save["level"] = "desktop"
     game.save["flags"].append("desktop_intro")
     game.scenes.push(TitleScene(game))
     press(game, pygame.K_RETURN)
+    finish_loading(game)
     assert isinstance(game.scenes.top, DesktopScene)
     pygame.quit()

@@ -6,15 +6,15 @@ import pygame
 from pygame.event import Event
 
 import settings as s
-from src.core import save
-from src.core.game import Game
-from src.entities.enemies.missing_guard import MissingGuard
-from src.entities.enemies.slime import Slime
-from src.entities.player import Player, PlayerState
-from src.scenes.death_scene import DeathScene
-from src.scenes.level_scene import LevelScene
-from src.scenes.pause_scene import PauseScene
-from src.scenes.title_scene import TitleScene
+from general.core import save
+from general.core.game import Game
+from niveles._02_castillo.enemigos.missing_guard import MissingGuard
+from niveles._01_pradera.enemigos.slime import Slime
+from general.entities.player import Player, PlayerState
+from general.scenes.death_scene import DeathScene
+from general.scenes.level_scene import LevelScene
+from general.scenes.pause_scene import PauseScene
+from general.scenes.title_scene import TitleScene
 from test_player_physics import FLAT, FLOOR_TOP, T, make_map, standing_player, step
 
 
@@ -26,7 +26,7 @@ def test_sword_hits_enemy_in_front_once_per_swing() -> None:
     step(player, inp, tilemap)
     sword = player.sword_rect()
     assert sword and sword.colliderect(guard.rect)
-    assert guard.hp == s.GUARD_HP  # el daño lo aplica LevelScene; aquí solo la hitbox
+    assert guard.hp == s.GUARDIA_VIDA  # el daño lo aplica LevelScene; aquí solo la hitbox
 
 
 def test_combo_of_three_then_cooldown() -> None:
@@ -45,7 +45,7 @@ def test_damage_knockback_invincibility_and_death() -> None:
     tilemap = make_map(FLAT)
     player, inp = standing_player(tilemap)
     assert player.take_damage(1, source_x=player.rect.centerx + 20)
-    assert player.hp == s.MAX_HEARTS - 1 and player.vel.x < 0  # empujado lejos de la fuente
+    assert player.hp == s.VIDA_MAXIMA - 1 and player.vel.x < 0  # empujado lejos de la fuente
     assert not player.take_damage(1, source_x=0)  # invencible
     step(player, inp, tilemap, 70)  # > 1 s
     player.hp = 1
@@ -113,11 +113,11 @@ def test_death_shows_error_window_and_retry_restores_life() -> None:
     game, level = start_level()
     level.player.hp = 1
     level._hurt(1, 0)
-    for _ in range(int(s.DEATH_DELAY * 60) + 5):
+    for _ in range(int(s.MUERTE_ESPERA * 60) + 5):
         game.tick()
     assert isinstance(game.scenes.top, DeathScene)
     press(game, pygame.K_RETURN)
-    assert game.scenes.top is level and level.player.hp == s.MAX_HEARTS
+    assert game.scenes.top is level and level.player.hp == s.VIDA_MAXIMA
     pygame.quit()
 
 
@@ -128,7 +128,7 @@ def test_checkpoint_saves_and_becomes_respawn_point() -> None:
     level.player.rect.topleft = cp.rect.topleft
     level.player.hp = 2
     game.tick()
-    assert cp.active and level.player.hp == s.MAX_HEARTS
+    assert cp.active and level.player.hp == s.VIDA_MAXIMA
     assert json.loads(save.save_path().read_text(encoding="utf-8"))["level"] == "test"
     level.retry()
     assert level.player.rect.bottom == cp.rect.bottom

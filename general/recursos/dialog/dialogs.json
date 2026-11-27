@@ -1,0 +1,102 @@
+{
+  "lorem": [
+    "El camino al castillo sigue hacia la derecha, Pix.",
+    "Usa ← → para moverte y ESPACIO para saltar.",
+    "Con X atacas con la espada. Pulsa rápido para un combo.",
+    "SHIFT hace un dash. Te servirá para los huecos grandes.",
+    "Toca los disquetes para guardar. ¡Buena suerte, héroe!"
+  ],
+  "lorem_intro": [
+    "Lorem: ¡Ha llegado el héroe! ¡Pix, por fin!",
+    "Pix: ¿Pix? Yo... estaba frente a mi pantalla.",
+    "Lorem: ¿Tu pantalla? Aquí solo tenemos pradera. El castillo está al este.",
+    "Pix: Tal vez allí alguien sepa cómo devolverme a casa.",
+    "Lorem: Sigue el camino. Y toca los disquetes: guardan tu avance."
+  ],
+  "sign_todo_enemy": [
+    "TODO: poner enemigo aquí."
+  ],
+  "sign_dash": [
+    "Este hueco es demasiado largo para un salto.",
+    "Salta y pulsa SHIFT en el aire."
+  ],
+  "sign_bridge": [
+    "TODO: terminar este puente antes del lanzamiento."
+  ],
+  "sign_castle": [
+    "Castillo Sin Terminar.",
+    "TODO: texturas, antorchas con soporte, jefe final."
+  ],
+  "unlock_clip": [
+    "Has descubierto un ERROR: Clip.",
+    "Pulsa C para atravesar las barreras marcadas en cian: paredes y suelos.",
+    "Cada glitch gasta estabilidad. Si la barra llega a 0, el juego se corrompe."
+  ],
+  "guardian_defeat": [
+    "Guardián: No protegía el castillo...",
+    "Guardián: ...te protegía de lo que hay fuera.",
+    "Pix: ¿Fuera?"
+  ],
+  "guardian_intro": [
+    "Guardián: Alto. Más allá no hay mundo.",
+    "Pix: Necesito salir. Déjame pasar.",
+    "Guardián: Mi orden es protegerte. Incluso de ti."
+  ],
+  "desktop_intro": [
+    "Pix: ¿Qué reino es este? Los castillos son... ¿íconos?",
+    "Cursor: Click. Click. Sígueme, cosa pequeña.",
+    "Cursor: Párate sobre un ícono y pulsa ↑ para abrirlo."
+  ],
+  "icon_soon": [
+    "Próximamente en una actualización."
+  ],
+  "chrome_locked": [
+    "Google Chrome no responde.",
+    "Cursor: Primero termina el Bloc de Notas."
+  ],
+  "notepad_door": [
+    "La puerta está bloqueada. Contraseña:",
+    "G U A R D A R  (golpea las letras en orden)"
+  ],
+  "dino_intro": [
+    "LLEVO AÑOS CORRIENDO SOLO.",
+    "NADIE ENTRA A MI JUEGO.",
+    "¿QUIÉN ESTÁ EN MI JUEGO?"
+  ],
+  "antennas_hint": [
+    "Cursor: ¡Reconecta el wifi!",
+    "Cursor: Golpea cada antena 3 veces mientras esquivas."
+  ],
+  "word_pages": [
+    "El documento tiene varios capítulos. Viaja en las páginas y golpea los sellos BORRAR para corregir los párrafos que bloquean el camino.",
+    "Espacio / A: saltar. Abajo + salto: bajar de una página. Los subrayados rojos anuncian zonas que van a corregirse: salta o espera."
+  ],
+  "autocorrector_intro": [
+    "AUTOCORRECTOR: Todo error debe desaparecer.",
+    "Pix: Entonces voy a cometer unos cuantos.",
+    "Esquiva la corrección. Cuando las tarjetas se iluminen en verde, golpea la palabra MAL ESCRITA. Hay cinco rondas."
+  ],
+  "word_locked": [
+    "Word necesita conexión. Restaura la señal en Chrome para abrir el documento."
+  ],
+  "excel_locked": [
+    "Cursor: Word tiene que quedar liberado antes de abrir esta hoja."
+  ],
+  "excel_graphs": [
+    "Esta hoja se recorre de abajo arriba. Las filas selladas tienen tres resultados: golpea el correcto para abrirlas. Los gráficos son ascensores opcionales.",
+    "Ante #REF, golpea DOS celdas distintas cuyos valores sumen el objetivo. Solo cuenta la ventana verde; una suma incorrecta reinicia las referencias."
+  ],
+  "excel_ref_intro": [
+    "#REF: Referencias perdidas. Ningún resultado es válido.",
+    "Pix: Entonces las voy a reconstruir.",
+    "Esquiva las columnas rojas. En la ventana verde, golpea dos celdas diferentes que sumen el número indicado arriba."
+  ],
+  "recycle_locked": [
+    "La Papelera sigue bloqueada. Completa Excel para abrirla."
+  ],
+  "corrupt_file_hint": [
+    "Cursor: No lo borres. Espera a que abra las carpetas.",
+    "Cursor: Usa Clip (C / Y), entra y mantén W / Arriba junto al núcleo.",
+    "Cursor: Después sal de la carcasa. Necesita espacio para reconstruirse."
+  ]
+}
